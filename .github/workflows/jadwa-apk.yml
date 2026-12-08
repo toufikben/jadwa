@@ -103,7 +103,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
           script: |
             /usr/local/lib/android/sdk/platform-tools/adb wait-for-device
-            cd apps/mobile && flutter drive --release --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d emulator-5554
+            cd apps/mobile && flutter drive --profile --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d emulator-5554
             mkdir -p apps/mobile/screenshots
             /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p > apps/mobile/screenshots/emulator-final.png || true
 
