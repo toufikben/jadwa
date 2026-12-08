@@ -13,11 +13,15 @@ class ResultsScreen extends StatelessWidget {
   final FinancialOutputs outputs;
   final String projectName;
 
+  /// بصمة مستند المدخلات الأصلية — تطابق `inputs_hash` للمحرّك المرجعي.
+  final String inputsHash;
+
   const ResultsScreen({
     super.key,
     required this.inputs,
     required this.outputs,
     required this.projectName,
+    required this.inputsHash,
   });
 
   Color _npvColor(BuildContext context) {
@@ -83,9 +87,9 @@ class ResultsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final shortHash = outputs.inputsHash.length >= 12
-        ? outputs.inputsHash.substring(0, 12)
-        : outputs.inputsHash;
+    final shortHash = inputsHash.length >= 12
+        ? inputsHash.substring(0, 12)
+        : inputsHash;
 
     return Scaffold(
       appBar: AppBar(

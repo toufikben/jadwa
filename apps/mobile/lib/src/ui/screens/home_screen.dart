@@ -9,7 +9,8 @@ import 'methodology_screen.dart';
 
 class _HomeData {
   final List<Preset> presets;
-  final ({String name, FinancialInputs inputs})? last;
+  final ({String name, FinancialInputs inputs, Map<String, dynamic> rawInputs})?
+      last;
 
   const _HomeData(this.presets, this.last);
 }
@@ -17,7 +18,8 @@ class _HomeData {
 class HomeScreen extends StatefulWidget {
   /// حقن اختياري للاختبارات: عند تمريره لا يُلمَس أي أصل ولا تخزين.
   final List<Preset>? presets;
-  final ({String name, FinancialInputs inputs})? last;
+  final ({String name, FinancialInputs inputs, Map<String, dynamic> rawInputs})?
+      last;
 
   const HomeScreen({super.key, this.presets, this.last});
 
@@ -39,12 +41,14 @@ class _HomeScreenState extends State<HomeScreen> {
     return _HomeData(presets, last);
   }
 
-  void _openInputs(FinancialInputs inputs, String name) {
+  void _openInputs(FinancialInputs inputs, String name,
+      {Map<String, dynamic>? sourceInputs}) {
     Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => InputsScreen(
         initial: inputs,
         projectName: name,
         persist: !_injected,
+        sourceInputs: sourceInputs,
       ),
     ));
   }
@@ -101,8 +105,9 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 16),
               if (data.last != null) ...[
                 FilledButton.tonalIcon(
-                  onPressed: () =>
-                      _openInputs(data.last!.inputs, data.last!.name),
+                  onPressed: () => _openInputs(
+                      data.last!.inputs, data.last!.name,
+                      sourceInputs: data.last!.rawInputs),
                   icon: const Icon(Icons.history),
                   label: Text('متابعة آخر مشروع — ${data.last!.name}'),
                   style: FilledButton.styleFrom(
@@ -144,7 +149,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         color: scheme.outlineVariant.withValues(alpha: 0.7)),
                   ),
                   child: ListTile(
-                    onTap: () => _openInputs(preset.inputs, preset.title),
+                    onTap: () => _openInputs(preset.inputs, preset.title,
+                        sourceInputs: preset.rawInputs),
                     contentPadding:
                         const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
                     leading: CircleAvatar(

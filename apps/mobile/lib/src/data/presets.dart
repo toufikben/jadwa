@@ -11,11 +11,16 @@ class Preset {
   final String description;
   final FinancialInputs inputs;
 
+  /// مستند المدخلات الحرفي كما هو في الأصل (تبقى الكسور نصوصاً بنصّها)
+  /// — منه تُحسب بصمة SHA-256 المطابقة للمحرّك المرجعي.
+  final Map<String, dynamic> rawInputs;
+
   const Preset({
     required this.key,
     required this.title,
     required this.description,
     required this.inputs,
+    required this.rawInputs,
   });
 }
 
@@ -32,6 +37,7 @@ Future<List<Preset>> loadPresets() async {
       description: j['description'] as String,
       inputs:
           FinancialInputs.fromJson(Map<String, dynamic>.from(j['inputs'] as Map)),
+      rawInputs: Map<String, dynamic>.from(j['inputs'] as Map),
     ));
   }
   return presets;

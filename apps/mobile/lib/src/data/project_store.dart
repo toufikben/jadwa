@@ -15,7 +15,8 @@ class ProjectStore {
     await prefs.setString(_kName, name);
   }
 
-  static Future<({String name, FinancialInputs inputs})?> load() async {
+  static Future<({String name, FinancialInputs inputs, Map<String, dynamic> rawInputs})?>
+      load() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_kInputs);
     if (raw == null) return null;
@@ -24,6 +25,7 @@ class ProjectStore {
       return (
         name: prefs.getString(_kName) ?? 'مشروعي',
         inputs: FinancialInputs.fromJson(j),
+        rawInputs: j,
       );
     } catch (_) {
       return null;

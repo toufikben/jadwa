@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 
 import '../../data/project_store.dart';
 import '../../engine/calc.dart';
+import '../../engine/canonical.dart';
 import '../../engine/models.dart';
 import '../format.dart';
+import '../source_inputs.dart';
 import '../widgets.dart';
 import 'results_screen.dart';
 
@@ -13,11 +15,15 @@ class InputsScreen extends StatefulWidget {
   final String projectName;
   final bool persist;
 
+  /// مستند المدخلات الأصلي (حرفي) عند التحميل من قالب أو مشروع محفوظ.
+  final Map<String, dynamic>? sourceInputs;
+
   const InputsScreen({
     super.key,
     required this.initial,
     required this.projectName,
     this.persist = true,
+    this.sourceInputs,
   });
 
   @override
@@ -27,6 +33,9 @@ class InputsScreen extends StatefulWidget {
 class _InputsScreenState extends State<InputsScreen> {
   final Map<String, TextEditingController> _c = {};
   late final List<TextEditingController> _season;
+
+  /// نصّ كل حقل عند التهيئة — لكشف ما عدّله المستخدم.
+  final Map<String, String> _seeded = {};
 
   String _regime = 'ifu';
   String _amountsAre = 'TTC';
@@ -131,6 +140,64 @@ class _InputsScreenState extends State<InputsScreen> {
     put('cnas', pc(p.tax.cnasEmployerPct));
     put('casnos', plainNum(p.tax.casnosAnnual));
     put('exemptionMonths', '${p.tax.taxExemptionMonths}');
+
+    // إعادة تهيئة حقول النصوص من المستند الأصلي (نصّ حرفي) حين توفّر —
+    // كي تبقى بصمة SHA-256 مطابقة لبصمة المحرّك المرجعي قبل أي تعديل.
+    if (widget.sourceInputs != null) {
+      for (final field in kSourceFields) {
+        if (field.kind == FieldKind.flag) continue;
+        final controller = _controllerFor(field.key);
+        if (controller == null) continue;
+        final literal = literalAt(widget.sourceInputs!, field.path);
+        if (literal == null) continue;
+        // حقول النسبة تُعرض كنسبة مئوية (×100) بينما تُخزن في المستند ككسر.
+        controller.text = field.kind == FieldKind.percent
+            ? fractionToPercentLiteral(literal)
+            : literal;
+      }
+    }
+    for (final entry in _allControllers()) {
+      _seeded[entry.key] = entry.value.text;
+    }
+  }
+
+  TextEditingController? _controllerFor(String key) {
+    if (key.startsWith('season_')) {
+      final i = int.tryParse(key.substring('season_'.length));
+      if (i != null && i >= 0 && i < 12) return _season[i];
+      return null;
+    }
+    return _c[key];
+  }
+
+  Iterable<MapEntry<String, TextEditingController>> _allControllers() sync* {
+    yield* _c.entries;
+    for (var i = 0; i < 12; i++) {
+      yield MapEntry('season_$i', _season[i]);
+    }
+  }
+
+  Map<String, dynamic> _buildStates() => <String, dynamic>{
+        'regime': _regime,
+        'amountsAre': _amountsAre,
+        'dayCount': _dayCount,
+        'vatRegistered': _vatRegistered,
+        'ifuEligible': _ifuEligible,
+        'casnosInOpex': _casnosInOpex,
+        'exemptionKeepsMinimum': _exemptionKeepsMinimum,
+      };
+
+  String _sourceHash(FinancialInputs inputs) {
+    final current = <String, String>{
+      for (final e in _allControllers()) e.key: e.value.text,
+    };
+    final doc = buildSourceInputs(
+      template: widget.sourceInputs ?? inputs.toJson(),
+      seeded: _seeded,
+      current: current,
+      states: _buildStates(),
+    );
+    return inputsHash(doc);
   }
 
   Decimal _d(String key) => tryParseNumber(_c[key]!.text) ?? Decimal.zero;
@@ -243,6 +310,7 @@ class _InputsScreenState extends State<InputsScreen> {
     try {
       final inputs = _read();
       final outputs = compute(inputs);
+      final hash = _sourceHash(inputs);
       if (widget.persist) {
         await ProjectStore.save(widget.projectName, inputs);
       }
@@ -252,6 +320,7 @@ class _InputsScreenState extends State<InputsScreen> {
           inputs: inputs,
           outputs: outputs,
           projectName: widget.projectName,
+          inputsHash: hash,
         ),
       ));
     } on ArgumentError catch (e) {

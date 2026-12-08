@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -16,9 +17,10 @@ Future<void> waitFor(
   throw StateError('لم يظهر العنصر بعد الانتظار: $finder');
 }
 
-/// لقطة شاشة عند الطلب — تعمل مع `flutter drive` (Chrome/جهاز)،
-/// وتُتجاهل بهدوء عند التشغيل بـ`flutter test` (بلا سائق).
+/// لقطة شاشة عند الطلب — تعمل مع `flutter drive` على الأجهزة،
+/// وتُتجاهل على الويب (يلتقط web لقطاته بأداة المتصفح) وبلا سائق.
 Future<void> shot(WidgetTester tester, String name) async {
+  if (kIsWeb) return;
   final binding = IntegrationTestWidgetsFlutterBinding.instance;
   try {
     await binding.takeScreenshot(name);
@@ -46,7 +48,8 @@ void main() {
     await tester.tap(find.text('احسب النتائج'));
     await waitFor(tester, find.text('نتائج — مخبزة — البليدة'));
     // القيمة الذهبية المحسوبة من نفس القالب — تطابق محرّك Python.
-    expect(find.text('442,487.51 دج'), findsOneWidget);
+    // (تظهر مرتين على الشاشات العريضة: في البطاقة وفي قائمة NPV بمعدّلات الخصم)
+    expect(find.text('442,487.51 دج'), findsWidgets);
     await shot(tester, '03-results');
 
     await tester.dragUntilVisible(

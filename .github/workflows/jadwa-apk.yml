@@ -102,7 +102,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
           script: |
-            ADB="${ANDROID_SDK_ROOT}/platform-tools/adb"
+            ADB="$(command -v adb || echo /usr/local/lib/android/sdk/platform-tools/adb)"
             "$ADB" wait-for-device
             cd apps/mobile
             flutter test integration_test/app_test.dart
@@ -161,13 +161,23 @@ jobs:
       - name: Build web (release)
         run: flutter build web --release
 
+      - name: Screenshot web build (headless Chrome)
+        if: always()
+        run: |
+          python3 -m http.server 8090 --directory build/web > /dev/null 2>&1 &
+          sleep 3
+          google-chrome --headless=new --disable-gpu --no-sandbox \
+            --window-size=430,932 --virtual-time-budget=20000 \
+            --screenshot=web-home.png http://localhost:8090 || true
+          ls -la web-home.png || true
+
       - name: Upload Chrome evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: chrome-evidence
           path: |
-            apps/mobile/screenshots/*.png
+            apps/mobile/web-home.png
             apps/mobile/chromedriver.log
             apps/mobile/build/web/**
           if-no-files-found: ignore

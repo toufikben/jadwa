@@ -8,7 +8,6 @@ import 'package:decimal/decimal.dart';
 import 'package:rational/rational.dart';
 
 import 'amortize.dart';
-import 'canonical.dart';
 import 'models.dart';
 import 'money.dart';
 import 'taxes.dart';
@@ -110,7 +109,6 @@ class StressTest {
 
 class FinancialOutputs {
   final String engineVersion;
-  final String inputsHash;
   final String country;
   final String currency;
   final int horizonMonths;
@@ -141,7 +139,6 @@ class FinancialOutputs {
 
   const FinancialOutputs({
     required this.engineVersion,
-    required this.inputsHash,
     required this.country,
     required this.currency,
     required this.horizonMonths,
@@ -649,7 +646,6 @@ FinancialOutputs compute(FinancialInputs inp) {
 
   return FinancialOutputs(
     engineVersion: engineVersion,
-    inputsHash: inputsHash(inp.toJson()),
     country: inp.country,
     currency: inp.currency,
     horizonMonths: horizon,

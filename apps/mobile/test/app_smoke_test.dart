@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jadwa/main.dart';
 import 'package:jadwa/src/data/presets.dart';
@@ -19,6 +20,7 @@ List<Preset> goldenPresets() {
       description: 'مثال افتراضي محسوب مسبقاً',
       inputs: FinancialInputs.fromJson(
           Map<String, dynamic>.from(j['inputs'] as Map)),
+      rawInputs: Map<String, dynamic>.from(j['inputs'] as Map),
     );
   }
 
@@ -66,6 +68,13 @@ void main() {
     expect(find.text('نتائج — مخبزة — البليدة'), findsOneWidget);
     expect(find.text('صافي القيمة الحالية (NPV)'), findsOneWidget);
     expect(find.text('442,487.51 دج'), findsOneWidget);
+    // البصمة تظهر أسفل القائمة — ListView يبني جيرانه بلايين فقط، لذا نمرّر للأسف.
+    await tester.drag(
+        find.byType(Scrollable).first, const Offset(0, -4000));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.textContaining('1f866d80d96a'), findsOneWidget);
   });
 
   testWidgets('المنهجية تُفتح من الرئيسية', (tester) async {
