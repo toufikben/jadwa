@@ -105,7 +105,8 @@ jobs:
             /usr/local/lib/android/sdk/platform-tools/adb wait-for-device
             cd apps/mobile && flutter test integration_test/app_test.dart
             mkdir -p apps/mobile/screenshots
-            /usr/local/lib/android/sdk/platform-tools/adb shell am start -n dz.jadwa.jadwa/.MainActivity || true
+            cd apps/mobile && (flutter install -d emulator-5554 --debug || true)
+            /usr/local/lib/android/sdk/platform-tools/adb shell monkey -p dz.jadwa.jadwa -c android.intent.category.LAUNCHER 1 || true
             sleep 6
             /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p > apps/mobile/screenshots/android-home.png || true
 
