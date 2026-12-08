@@ -24,8 +24,9 @@ Future<void> shot(WidgetTester tester, String name) async {
   final binding = IntegrationTestWidgetsFlutterBinding.instance;
   try {
     await binding.takeScreenshot(name);
-  } catch (_) {
-    // المنفّذ الحالي لا يدعم اللقطات — ليست فشلاً.
+  } catch (e) {
+    // لا نفشل الرحلة بسبب لقطة — لكن نطبع السبب في سجل CI.
+    debugPrint('shot($name) failed: $e');
   }
 }
 
