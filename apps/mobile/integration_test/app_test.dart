@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:jadwa/main.dart' as app;
@@ -16,6 +16,17 @@ Future<void> waitFor(
   throw StateError('لم يظهر العنصر بعد الانتظار: $finder');
 }
 
+/// لقطة شاشة عند الطلب — تعمل مع `flutter drive` (Chrome/جهاز)،
+/// وتُتجاهل بهدوء عند التشغيل بـ`flutter test` (بلا سائق).
+Future<void> shot(WidgetTester tester, String name) async {
+  final binding = IntegrationTestWidgetsFlutterBinding.instance;
+  try {
+    await binding.takeScreenshot(name);
+  } catch (_) {
+    // المنفّذ الحالي لا يدعم اللقطات — ليست فشلاً.
+  }
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -26,14 +37,17 @@ void main() {
     await tester.pump();
 
     await waitFor(tester, find.text('ابدأ من الصفر'));
+    await shot(tester, '01-home');
 
     await tester.tap(find.text('مخبزة — البليدة'));
     await waitFor(tester, find.text('احسب النتائج'));
+    await shot(tester, '02-inputs');
 
     await tester.tap(find.text('احسب النتائج'));
     await waitFor(tester, find.text('نتائج — مخبزة — البليدة'));
     // القيمة الذهبية المحسوبة من نفس القالب — تطابق محرّك Python.
     expect(find.text('442,487.51 دج'), findsOneWidget);
+    await shot(tester, '03-results');
 
     await tester.dragUntilVisible(
       find.text('عرض كل الأشهر'),
@@ -43,5 +57,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('عرض كل الأشهر'));
     await waitFor(tester, find.text('التدفق الشهري — مخبزة — البليدة'));
+    await shot(tester, '04-monthly');
   });
 }

@@ -1,4 +1,4 @@
-name: Jadwa Android
+name: Jadwa Android + Web
 
 on:
   workflow_dispatch:
@@ -91,12 +91,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Start ADB server
-        run: |
-          adb kill-server || true
-          adb start-server
-
-      - name: Integration test on emulator
+      - name: Integration test on emulator (+ screenshot)
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -107,16 +102,72 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
           script: |
-            adb wait-for-device
+            ADB="${ANDROID_SDK_ROOT}/platform-tools/adb"
+            "$ADB" wait-for-device
             cd apps/mobile
             flutter test integration_test/app_test.dart
+            mkdir -p screenshots
+            "$ADB" shell am start -n dz.jadwa.jadwa/.MainActivity || true
+            sleep 6
+            "$ADB" exec-out screencap -p > screenshots/android-home.png || true
 
-      - name: Upload emulator logs on failure
-        if: failure()
+      - name: Upload emulator screenshot + logs
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: emulator-logs
+          name: emulator-evidence
           path: |
+            apps/mobile/screenshots/*.png
             apps/mobile/android/hs_err_pid*.log
-            apps/mobile/build/**/outputs/logs/**
+          if-no-files-found: ignore
+
+  web-chrome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: ChromeDriver
+        uses: nanasess/setup-chromedriver@v2
+
+      - name: Dependencies
+        run: flutter pub get
+
+      - name: Start ChromeDriver
+        run: |
+          chromedriver --port=4444 --verbose > chromedriver.log 2>&1 &
+          sleep 3
+
+      - name: Integration test on Chrome (DevTools)
+        run: |
+          flutter drive \
+            --driver=test_driver/integration_test.dart \
+            --target=integration_test/app_test.dart \
+            -d web-server \
+            --web-port=8080 \
+            --browser-name=chrome
+
+      - name: Build web (release)
+        run: flutter build web --release
+
+      - name: Upload Chrome evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chrome-evidence
+          path: |
+            apps/mobile/screenshots/*.png
+            apps/mobile/chromedriver.log
+            apps/mobile/build/web/**
           if-no-files-found: ignore
