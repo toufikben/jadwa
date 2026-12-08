@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
+﻿import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -50,6 +50,13 @@ void main() {
     // القيمة الذهبية المحسوبة من نفس القالب — تطابق محرّك Python.
     // (تظهر مرتين على الشاشات العريضة: في البطاقة وفي قائمة NPV بمعدّلات الخصم)
     expect(find.text('442,487.51 دج'), findsWidgets);
+    // البصمة المعروضة أسفل القائمة = inputs_hash للذهبي (1f866...) في case_bakery_blida.dz.json
+    await tester.dragUntilVisible(
+      find.textContaining('1f866d80d96a'),
+      find.byType(Scrollable).first,
+      const Offset(0, -400),
+    );
+    expect(find.textContaining('1f866d80d96a'), findsOneWidget);
     await shot(tester, '03-results');
 
     await tester.dragUntilVisible(
