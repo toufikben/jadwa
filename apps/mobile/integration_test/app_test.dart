@@ -19,10 +19,19 @@ Future<void> waitFor(
 
 /// لقطة شاشة عند الطلب — تعمل مع `flutter drive` على الأجهزة،
 /// وتُتجاهل على الويب (يلتقط web لقطاته بأداة المتصفح) وبلا سائق.
+/// على Android يلزم تحويل السطح إلى صورة أولاً (convertFlutterSurfaceToImage)
+/// وإلا رمى takeScreenshot استثناءً — لذا نحوّل مرة واحدة ثم نلتقط.
+bool _surfaceConverted = false;
+
 Future<void> shot(WidgetTester tester, String name) async {
   if (kIsWeb) return;
   final binding = IntegrationTestWidgetsFlutterBinding.instance;
   try {
+    if (!_surfaceConverted) {
+      await binding.convertFlutterSurfaceToImage();
+      _surfaceConverted = true;
+    }
+    await tester.pumpAndSettle();
     await binding.takeScreenshot(name);
   } catch (e) {
     // لا نفشل الرحلة بسبب لقطة — لكن نطبع السبب في سجل CI.
