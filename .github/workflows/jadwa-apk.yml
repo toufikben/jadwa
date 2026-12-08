@@ -103,12 +103,8 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
           script: |
             /usr/local/lib/android/sdk/platform-tools/adb wait-for-device
-            cd apps/mobile && flutter test integration_test/app_test.dart
-            mkdir -p apps/mobile/screenshots
-            cd apps/mobile && (flutter install -d emulator-5554 --debug || true)
-            /usr/local/lib/android/sdk/platform-tools/adb shell monkey -p dz.jadwa.jadwa -c android.intent.category.LAUNCHER 1 || true
-            sleep 15
-            /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p > apps/mobile/screenshots/android-home.png || true
+            cd apps/mobile && flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d emulator-5554
+            ls -la screenshots || true
 
       - name: Upload emulator screenshot + logs
         if: always()
