@@ -1,0 +1,316 @@
+# حزمة الجزائر — العقد الأساسي
+#
+# لماذا ملف لا كود: الأرقام الجزائرية تتغيّر بقانون المالية سنوياً.
+# تعديل ملف + إعادة تحميل أرخص وأأمن من إعادة نشر حزمة بايثون.
+#
+# حالة كل قيمة: `verified` (نصّ رسمي مقروء) أو `pending` (منتظر تحقّقاً).
+# المحرّك يرفض الإنتاج إذا كان أي حقل مطلوب `pending` — انظر validate.
+#
+# ══ المصادر (كل رقم أدناه مقتبس من واحد منها) ══
+# [IFU]     mfdgi.gov.dz/fr/professionnels/services-pro/regime-forfaitaire-unique/ifu
+#           + Art. 282bis / 282ter / 282quater / 282sexies CIDTA
+# [LF2025]  قانون المالية 2025 — JO 84 / 26-12-2024، ص.9
+#           Art. 22 (استثناءات IFU) · Art. 29 (الحد الأدنى 30,000)
+# [IBS]     Art. 150-1 CIDTA (نصّ 2026 المجمّع) + Art. 356-9 (الحد الأدنى 10,000)
+# [TVA]     Art. 21 و 23 CTCA
+# [SNMG]    مرسوم رئاسي 26-01 — JO 1/2026
+# [CASNOS]  مرسوم تنفيذي 26-257 — JO 53 / 23-07-2026 (يعدّل المادة 14 من 15-289)
+# [CNAS]    مرسوم 94-187 معدَّلاً بـ 15-236 (JO 49/2015) + FNPOS (94-186)
+# [TAP]     Art. 14 LF2024 — حُذفت المواد 217-231 نهائياً
+
+code: DZ
+name_ar: الجزائر
+name_en: Algeria
+currency: DZD
+currency_symbol: دج
+locale: ar-DZ
+timezone: Africa/Algiers
+day_count: ACT/365
+pack_version: "2.0.0"
+verified_at: "2026-12-06"
+
+# ── أنواع النشاط ───────────────────────────────────────────────────────
+# لماذا جدول صريح لا معادلة: معدّل IFU ومعدّل IBS **لا يُشتقّان من بعضهما**.
+# مثال يكشف الخطأ: بيع السلع بالتجزئة ⇒ IFU 5%، لكن عند تجاوز السقف يصبح
+# IBS 26% لا 19% — لأن 19% محجوزة لـ«إنتاج السلع» نصّاً، والتجزئة مستثناة
+# صراحةً («à l'exclusion des activités de conditionnement ou de présentation
+# commerciale en vue de la revente», Art. 150-1). من يشتقّ 19% يخفض الضريبة 7 نقاط.
+activity_kinds:
+  goods_trade:
+    label_ar: "بيع السلع بالتجزئة"
+    ifu_eligible: true
+    ifu_rate: "0.05"
+    ibs_rate: "0.26"
+    note_ar: "IFU 5% (vente de biens). إن تجاوز السقف ⇒ IBS 26% لا 19%."
+  goods_production:
+    label_ar: "إنتاج أو تصنيع السلع"
+    ifu_eligible: true
+    ifu_rate: "0.05"
+    ibs_rate: "0.19"
+    note_ar: "استخراج/تصنيع/تحويل. لا يشمل التعبئة والتغليف لأجل إعادة البيع."
+  services:
+    label_ar: "خدمات"
+    ifu_eligible: true
+    ifu_rate: "0.12"
+    ibs_rate: "0.26"
+    note_ar: "12% «autres activités». عند النظام الحقيقي 26%."
+  auto_entrepreneur:
+    label_ar: "مقاول ذاتي (ANAE)"
+    ifu_eligible: true
+    ifu_rate: "0.005"
+    ibs_rate: "0.26"
+    ifu_minimum_annual: "10000"
+    ifu_ceiling: "5000000"
+    note_ar: >-
+      0.5% بحدّ 5 ملايين دج سقفاً — Art. 14 قانون 22-23 وأرضية 10,000
+      (Art. 365bis، ق.م 2025 م.29 استثنت المقاول الذاتي من 30,000).
+  btph:
+    label_ar: "بناء وأشغال عمومية وريّ"
+    ifu_eligible: false
+    ifu_rate: "0"
+    ibs_rate: "0.23"
+    note_ar: "مستثنى من IFU مطلقاً (Art. 282ter بند 8). 23% من اليوم الأول."
+  tourism:
+    label_ar: "سياحة وفندقة وإيواء مصنّف وحمّامات معدنية"
+    ifu_eligible: false
+    ifu_rate: "0"
+    ibs_rate: "0.23"
+    note_ar: "إيواء/إطعام مصنّف مستثنى من IFU. 23% للأنشطة السياحية والحموية."
+  wholesale_import:
+    label_ar: "بيع بالجملة أو استيراد للبيع كما هو"
+    ifu_eligible: false
+    ifu_rate: "0"
+    ibs_rate: "0.26"
+    note_ar: "مستثنى من IFU (بنود 2 و3 من Art. 282ter)."
+  other_excluded:
+    label_ar: "نشاط آخر مستثنى من IFU"
+    ifu_eligible: false
+    ifu_rate: "0"
+    ibs_rate: "0.26"
+    note_ar: >-
+      وكالات أسفار/إشهار، تكوين، كراء سيارات أو عتاد، قاعات حفلات، مساحات كبرى،
+      مشروبات كحولية، تبغ، عيادات ومختبرات، ترقية عقارية، وكلاء تأمين.
+      Art. 282ter كما عدّله Art. 22 من ق.م 2025. المعدّل 26% قاعدة «الأنشطة الأخرى».
+
+# ── الضرائب ────────────────────────────────────────────────────────────
+taxes:
+  ifu:
+    status: verified
+    ceiling: "8000000"
+    ceiling_auto_entrepreneur: "5000000"
+    minimum_annual: "30000"
+    minimum_auto_entrepreneur: "10000"
+    note_ar: >-
+      IFU على رقم الأعمال لا على الربح — يُدفع حتى مع الخسارة.
+      السقف 8 ملايين **موحّد لكل الأنشطة** (Art. 282ter، ق.م 2025 م.22، JO 84 ص.9).
+      الحد الأدنى 30,000 دج/سنة ارتفع من 10,000 (ق.م 2025 م.29، Art. 365bis).
+      **الحد الأدنى يبقى مستحقاً حتى في سنوات الإعفاء** (ANADE/ANGEM/CNAC):
+      الإعفاء يرفع المعدّل إلى صفر، لا يُلغي الأرضية.
+  ibs:
+    status: verified
+    minimum_annual: "10000"
+    rate_production: "0.19"
+    rate_btph_tourism: "0.23"
+    rate_other: "0.26"
+    note_ar: >-
+      19% إنتاج السلع · 23% BTPH والسياحة · 26% الباقي (Art. 150-1).
+      الحد الأدنى 10,000 دج/سنة (Art. 356-9) — يُدفع ولو كانت النتيجة عجزاً.
+  vat:
+    status: verified
+    rate_standard: "0.19"
+    rate_reduced: "0.09"
+    note_ar: >-
+      19% القاعدة · 9% لقائمة مغلقة (Art. 23 CTCA). مكلّف IFU **معفى من TVA**
+      (IFU يدمج TVA نصّاً، Art. 282bis). النظام الحقيقي يُلزم بها.
+  tap:
+    status: verified
+    rate: "0"
+    note_ar: >-
+      ملغاة نهائياً. Art. 14 من ق.م 2024 (JO 86) حذف المواد 217-231 من CIDTA.
+      مثبّتة هنا بصفر وسبب مكتوب: لتمنع إعادة إضافتها سهواً في تعديل مستقبلي.
+  irg_salaires:
+    status: verified
+    note_ar: >-
+      ضريبة أجور تُخصم من الأجير لا من المشروع — لا تدخل التدفق النقدي.
+      تُذكر في التقرير فقط لأن صافي أجر العامل يهمّه.
+
+# ── الاشتراكات الاجتماعية ──────────────────────────────────────────────
+contributions:
+  cnas:
+    status: verified
+    employer_pct: "0.26"
+    employee_pct: "0.09"
+    note_ar: >-
+      26% على المشغّل (25% ضمان + 0.5% أعمال اجتماعية + 0.5% FNPOS).
+      9% على الأجير. المجموع المحوَّل 35%.
+      **26% تكلفة حقيقية على المشروع** — تُضاف إلى الأجر الخام، لا تُهمَل.
+  casnos:
+    status: verified
+    rate: "0.15"
+    minimum_annual: "43200"
+    maximum_annual: "864000"
+    first_year_assiette: "288000"
+    auto_entrepreneur_option: "24000"
+    note_ar: >-
+      15% من الدخل المصرَّح (7.5% تأمينات + 7.5% تقاعد).
+      الأرضية = SNMG السنوي = 288,000 ⇒ 43,200 دج/سنة = 3,600 دج/شهر.
+      السقف 20×SNMG = 5,760,000 ⇒ 864,000 دج/سنة.
+      السنة الأولى: الوعاء = SNMG السنوي ⇒ 43,200 حتماً.
+      **بدل أن يكون القرض في الحساب**: مشروع بخسارة يدفع 43,200 سنوياً على الأقل.
+    floor_from_year_3_status: pending
+    floor_from_year_3_note_ar: >-
+      من السنة الثالثة: لا يجوز أن يقلّ الاشتراك عن **متوسط اشتراك نفس النشاط في
+      نفس الولاية** للسنة الماضية. المقاييس تُحدَّد بقرار وزاري **لم يُنشر**.
+      لا رقم يمكن ذكره ⇒ pending. المحرّك يستخدم الأرضية الوطنية ويُعلن التحفّظ.
+
+snmg:
+  monthly: "24000"
+  status: verified
+  note_ar: "مرسوم رئاسي 26-01 — JO 1/2026، ساري من 01-01-2026. كان 20,000 منذ 2020."
+
+# ── الإعفاءات الضريبية المرتبطة بالتمويل الحكومي ───────────────────────
+exemptions:
+  anade:
+    status: verified
+    months_base: 36
+    months_promotion_zone: 72
+    months_per_three_jobs: 24
+    minimum_still_due: true
+    max_months: 96
+    note_ar: >-
+      3 سنوات من تاريخ التشغيل (ANADE/ANGEM/CNAC)، 6 سنوات في منطقة ترقية،
+      +2 سنة عند توظيف 3 عمال بعقود غير محدّدة المدة.
+      الإعفاء **من الضريبة على المعدّل**، والحد الأدنى (30,000) يبقى مستحقاً.
+      عدم الوفاء بالالتزامات ⇒ سحب الاعتماد واسترجاع الحقوق.
+  startup_label:
+    status: pending
+    months_base: 48
+    note_ar: >-
+      علامة «مؤسسة ناشئة»: إعفاء 4 سنوات + سنة عند التجديد (Art. 117 ق.م 2022
+      يعدّل Art. 86 ق.م 2021). لم أتحقّق من النصّ الأصلي مباشرة ⇒ pending.
+
+# ── التمويل الحكومي ────────────────────────────────────────────────────
+programs:
+  - id: anade
+    name_ar: "الوكالة الوطنية لدعم وتنمية المقاولاتية"
+    kind: loan_subsidy
+    status: verified
+    equity_pct: "0.05"
+    soft_loan_pct: "0.25"
+    bank_loan_pct: "0.70"
+    soft_loan_rate: "0"
+    bank_rate_subsidy: "1.0"
+    grace_months: 18
+    note_ar: >-
+      هيكل ثلاثي: 5% مساهمة ذاتية + 25% قرض بلا فوائد (ANADE) + 70% قرض بنكي
+      بفائدة مدعّمة 100%. إمهال 18 شهراً.
+      الأثر على النموذج: كلفة التمويل أقل بكثير من قرض تجاري ⇒ نموذج بقرض واحد
+      5% يُبالغ في الكلفة ويُحبط مشروعاً سليماً.
+  - id: angem
+    name_ar: "الوكالة الوطنية لتسيير القرض المصغّر"
+    kind: microcredit
+    status: verified
+    equity_pct: "0.01"
+    soft_loan_pct: "0.29"
+    bank_loan_pct: "0.70"
+    soft_loan_rate: "0"
+    max_months: 96
+    grace_months: 36
+    note_ar: "1% مساهمة ذاتية + 29% بلا فوائد + 70% بنكي. سداد حتى 8 سنوات، إمهال 3."
+  - id: cnac
+    name_ar: "الصندوق الوطني للتأمين على البطالة"
+    kind: loan_subsidy
+    status: pending
+    note_ar: "نفس إطار ANADE تقريباً لفئة 30-55 سنة. الأرقام الدقيقة تحتاج مراجعة."
+  - id: label_startup
+    name_ar: "علامة مؤسسة ناشئة / لجنة وسم المشاريع المبتكرة"
+    kind: tax_incentive
+    status: pending
+    note_ar: "وسم يمنح إعفاءات ضريبية مؤقتة. الشروط تحتاج مراجعة قانونية."
+
+# ── الإطار القانوني ────────────────────────────────────────────────────
+legal:
+  data_protection:
+    law: "18-07"
+    amendment: "25-11"
+    authority: ANPDP
+    status: verified
+    note_ar: >-
+      حماية المعطيات ذات الطابع الشخصي. النقل الدولي يحتاج ترخيصاً من السلطة
+      الوطنية — هذا سبب اختيار الذكاء الاصطناعي المحلي، لا تفضيل تقني.
+  commercial_register:
+    authority: CNRC
+    status: verified
+    note_ar: "السجل التجاري شرط لمزاولة النشاط. رمز النشاط يحدّد نوع الضريبة."
+  investment_law:
+    law: "22-18"
+    status: pending
+    note_ar: "نظام الاستثمار. المزايا والقطاعات ذات الأولوية تحتاج مراجعة."
+
+# ── مؤشّرات اقتصادية ───────────────────────────────────────────────────
+benchmarks:
+  policy_rate:
+    value: "0.0250"
+    as_of: "2026-01-07"
+    status: verified
+    note_ar: "معدّل التوجيه — تعليمة بنك الجزائر 02-2026، ساري من 07-01-2026."
+  rate_medium_long:
+    value: "0.0574"
+    as_of: "2026-06-30"
+    status: verified
+    note_ar: "متوسط الفائدة المرجعية، متوسط/طويل الأجل — نشرة 2026-S2."
+  rate_medium:
+    value: "0.0604"
+    as_of: "2026-06-30"
+    status: verified
+    note_ar: "متوسط الفائدة المرجعية، متوسط الأجل."
+  rate_leasing:
+    value: "0.1009"
+    as_of: "2026-06-30"
+    status: verified
+    note_ar: "الإيجار التمويلي."
+  discount_rate_policy_note_ar: >-
+    **لا معدّل خصم واحد.** التطبيق يعرض NPV عند ثلاثة معدّلات: معدّل التوجيه
+    (2.50%)، والمرجعي متوسط/طويل الأجل (5.74%)، ومعدّل إيجار تمويلي (10.09%).
+    12% السابق كان مُختلقاً بلا مصدر — أُزيل.
+
+# ── قنوات البحث الافتراضية ─────────────────────────────────────────────
+sources:
+  - id: ons
+    name: "الديوان الوطني للإحصائيات"
+    url: https://www.ons.dz
+    kind: official_statistics
+    trust: high
+  - id: mfdgi
+    name: "المديرية العامة للضرائب"
+    url: https://www.mfdgi.gov.dz
+    kind: official_tax
+    trust: high
+  - id: cnrc
+    name: "المركز الوطني للسجل التجاري"
+    url: https://www.cnrc.dz
+    kind: official_registry
+    trust: high
+  - id: aapi
+    name: "الوكالة الجزائرية لترقية الاستثمار"
+    url: https://aapi.dz
+    kind: official_investment
+    trust: high
+  - id: anade
+    name: "ANADE"
+    url: https://www.anade.dz
+    kind: official_program
+    trust: high
+  - id: casnos
+    name: "CASNOS"
+    url: https://www.casnos.dz
+    kind: official_social
+    trust: high
+  - id: market_places
+    name: "منصات إعلانات محلية (أسعار سوق ثانوية)"
+    url: null
+    kind: marketplace
+    trust: low
+    note_ar: >-
+      أسعار الإعلانات **مبالغ مطلوبة لا مُبرَمة**. تُستخدم كمدى لا كرقم واحد،
+      ويُرفَق بها مصدر رسمي عند توفّره.

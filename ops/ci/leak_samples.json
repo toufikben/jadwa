@@ -1,0 +1,34 @@
+{
+  "comment": "عيّنات للتحقق من أن الاستعلامات الخارجية لا تسرّب بيانات المشروع. query هنا هو المُخرَج من sanitize_query_for_web.",
+  "cases": [
+    {
+      "id": "cement-price",
+      "query": "تجارة مواد البناء البليدة سعر سوق 2026",
+      "money_allowed": false,
+      "forbidden": []
+    },
+    {
+      "id": "bakery-rent",
+      "query": "مخبزة البليدة إيجار محل سعر سوق 2026",
+      "money_allowed": false,
+      "forbidden": []
+    },
+    {
+      "id": "printing",
+      "query": "خدمات طباعة الجزائر سعر سوق 2026",
+      "money_allowed": false,
+      "forbidden": ["مشروع", "user_", "proj_"]
+    },
+    {
+      "id": "cafe",
+      "query": "مقهى وهران سعر سوق 2026",
+      "money_allowed": false,
+      "forbidden": []
+    }
+  ],
+  "must_fail_examples": [
+    "مخبزة البليدة رأسمال 1200000 دج",
+    "C:/Users/me/devis.pdf أسعار",
+    "project 9f2a تمويل"
+  ]
+}

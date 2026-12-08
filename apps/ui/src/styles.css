@@ -1,0 +1,191 @@
+/* نظام التصميم — رموز ثلاثية الطبقات (بدائي ← دلالي ← مكوّن).
+ *
+ * لماذا ثلاث طبقات: تغيير هوية بصرية = تعديل طبقة واحدة.
+ * لو استُخدم #0B5 в компоненты مباشرة، لازم تعديل كل ملف.
+ *
+ * الاتجاه: RTL أصلي (dir="rtl" على html)، لا `transform: scaleX(-1)`.
+ * كل المسافات منطقية (inline-start/end) لا يسار/يمين.
+ */
+
+:root {
+  /* ── طبقة 1: بدائي ───────────────────────────────────────── */
+  --p-neutral-0: #ffffff;
+  --p-neutral-25: #fbfbfa;
+  --p-neutral-50: #f6f6f4;
+  --p-neutral-100: #ededeb;
+  --p-neutral-200: #dedeDA;
+  --p-neutral-300: #c2c2bc;
+  --p-neutral-500: #82827a;
+  --p-neutral-700: #4a4a44;
+  --p-neutral-900: #1c1c18;
+
+  --p-green-50: #eef6f0;
+  --p-green-200: #b3d6c1;
+  --p-green-600: #1f6b45;
+  --p-green-700: #175234;
+
+  --p-amber-50: #fdf6e7;
+  --p-amber-200: #f0d9a3;
+  --p-amber-700: #8a5c00;
+
+  --p-red-50: #fcefee;
+  --p-red-200: #f0bfbb;
+  --p-red-600: #a3291f;
+  --p-red-700: #7d1e16;
+
+  /* ── طبقة 2: دلالي ───────────────────────────────────────── */
+  --bg: var(--p-neutral-25);
+  --surface: var(--p-neutral-0);
+  --surface-sunken: var(--p-neutral-50);
+  --border: var(--p-neutral-200);
+  --border-strong: var(--p-neutral-300);
+
+  --text: var(--p-neutral-900);
+  --text-muted: var(--p-neutral-500);
+  --text-faint: var(--p-neutral-300);
+
+  /* الأخضر = نتيجة إيجابية. لا يُستخدم للزينة. */
+  --positive-bg: var(--p-green-50);
+  --positive-border: var(--p-green-200);
+  --positive-text: var(--p-green-700);
+
+  --caution-bg: var(--p-amber-50);
+  --caution-border: var(--p-amber-200);
+  --caution-text: var(--p-amber-700);
+
+  --critical-bg: var(--p-red-50);
+  --critical-border: var(--p-red-200);
+  --critical-text: var(--p-red-700);
+
+  --accent: var(--p-green-600);
+
+  /* ── المسافات — مقياس 4px ────────────────────────────────── */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4rem;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  /* ── الخطوط ──────────────────────────────────────────────── */
+  /* Noto Sans Arabic أولاً: أرقام وسياق عربي متّسق. */
+  --font-body: "Noto Sans Arabic", "Segoe UI", system-ui, sans-serif;
+  --font-num: "Noto Sans Arabic", ui-monospace, "SF Mono", monospace;
+
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.625rem;
+  --fs-2xl: 2.25rem;
+
+  --shadow-sm: 0 1px 2px rgb(28 28 24 / 0.06);
+  --shadow-md: 0 4px 12px rgb(28 28 24 / 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14140f;
+    --surface: #1d1d17;
+    --surface-sunken: #191913;
+    --border: #302f27;
+    --border-strong: #43423a;
+    --text: #f2f2ec;
+    --text-muted: #a2a29a;
+    --text-faint: #56554c;
+
+    --positive-bg: #14261c;
+    --positive-border: #2c4d39;
+    --positive-text: #7fc7a0;
+
+    --caution-bg: #2a2210;
+    --caution-border: #4d3f1b;
+    --caution-text: #e0c17e;
+
+    --critical-bg: #2a1512;
+    --critical-border: #4d2620;
+    --critical-text: #e79b92;
+
+    --accent: #5aa87c;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* RTL أصلي — كل الاتجاهات تُشتقّ منه. */
+  direction: rtl;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  line-height: 1.65;
+  /* الأرقام في سياق عربي: خطّ واحد يمنع القفز البصري. */
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* الأرقام والرموز لا تنعكس — تبقى LTR داخل نصّ RTL. */
+.num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  unicode-bidi: isolate;
+  direction: ltr;
+  display: inline-block;
+}
+
+h1, h2, h3, h4 {
+  margin: 0;
+  line-height: 1.3;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+p { margin: 0; }
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* تركيز واضح — شرط وصول لا زخرفة. */
+:focus-visible {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+::selection {
+  background: var(--p-green-200);
+  color: var(--p-neutral-900);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

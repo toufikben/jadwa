@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv*/
+venv/
+
+# أدوات الاختبار — مخرجات محلية لا تُلتزم
+.pytest_cache/
+.hypothesis/
+.coverage
+coverage.xml
+htmlcov/
+
+# نماذج وبيانات ثقيلة — تُجلب بأمر، لا تُلتزم
+models/
+*.gguf
+*.safetensors
+*.onnx
+
+# أسرار
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+keystore.properties
+
+# مخرجات البناء
+dist/
+build/
+node_modules/
+target/
+
+# نظام التشغيل
+Thumbs.db
+desktop.ini
+.DS_Store

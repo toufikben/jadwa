@@ -1,0 +1,221 @@
+{
+ "_comment": "مولَّد بـ ops/ci/gen_licenses.py — لا يُحرَّر يدوياً.",
+ "packages": [
+  {
+   "name": "annotated-doc",
+   "version": "0.0.7",
+   "license": "MIT",
+   "dev_only": false
+  },
+  {
+   "name": "annotated-types",
+   "version": "0.8.0",
+   "license": "MIT",
+   "dev_only": false
+  },
+  {
+   "name": "anyio",
+   "version": "4.16.0",
+   "license": "MIT",
+   "dev_only": false
+  },
+  {
+   "name": "certifi",
+   "version": "2026.11.20",
+   "license": "Mozilla Public License 2.0 (MPL 2.0)",
+   "dev_only": false
+  },
+  {
+   "name": "click",
+   "version": "8.5.1",
+   "license": "BSD-3-Clause",
+   "dev_only": false
+  },
+  {
+   "name": "colorama",
+   "version": "0.4.6",
+   "license": "BSD",
+   "dev_only": false
+  },
+  {
+   "name": "coverage",
+   "version": "7.18.0",
+   "license": "Apache-2.0",
+   "dev_only": true
+  },
+  {
+   "name": "fastapi",
+   "version": "0.165.2",
+   "license": "MIT",
+   "dev_only": false
+  },
+  {
+   "name": "h11",
+   "version": "0.16.0",
+   "license": "MIT",
+   "dev_only": false
+  },
+  {
+   "name": "httpcore",
+   "version": "1.0.9",
+   "license": "BSD-3-Clause",
+   "dev_only": false
+  },
+  {
+   "name": "httptools",
+   "version": "0.9.0",
+   "license": "MIT",
+   "dev_only": false
+  },
+  {
+   "name": "httpx",
+   "version": "0.29.0",
+   "license": "BSD-3-Clause",
+   "dev_only": false
+  },
+  {
+   "name": "hypothesis",
+   "version": "6.170.28",
+   "license": "MPL-2.0",
+   "dev_only": true
+  },
+  {
+   "name": "idna",
+   "version": "3.21",
+   "license": "BSD-3-Clause",
+   "dev_only": false
+  },
+  {
+   "name": "iniconfig",
+   "version": "2.3.1",
+   "license": "MIT",
+   "dev_only": false
+  },
+  {
+   "name": "numpy",
+   "version": "2.5.5",
+   "license": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+   "dev_only": false
+  },
+  {
+   "name": "numpy-financial",
+   "version": "1.0.0",
+   "license": "BSD",
+   "dev_only": false
+  },
+  {
+   "name": "opentelemetry-api",
+   "version": "1.46.1",
+   "license": "Apache-2.0",
+   "dev_only": false
+  },
+  {
+   "name": "packaging",
+   "version": "26.4",
+   "license": "Apache-2.0 OR BSD-2-Clause",
+   "dev_only": false
+  },
+  {
+   "name": "pip",
+   "version": "26.3",
+   "license": "MIT",
+   "dev_only": true
+  },
+  {
+   "name": "pluggy",
+   "version": "1.7.0",
+   "license": "MIT",
+   "dev_only": false
+  },
+  {
+   "name": "pydantic",
+   "version": "2.14.4",
+   "license": "MIT",
+   "dev_only": false
+  },
+  {
+   "name": "pydantic_core",
+   "version": "2.50.5",
+   "license": "MIT",
+   "dev_only": false
+  },
+  {
+   "name": "Pygments",
+   "version": "2.21.0",
+   "license": "BSD-2-Clause",
+   "dev_only": false
+  },
+  {
+   "name": "pytest",
+   "version": "9.2.0",
+   "license": "MIT",
+   "dev_only": true
+  },
+  {
+   "name": "pytest-cov",
+   "version": "7.1.0",
+   "license": "MIT",
+   "dev_only": false
+  },
+  {
+   "name": "python-dotenv",
+   "version": "1.2.4",
+   "license": "BSD-3-Clause",
+   "dev_only": false
+  },
+  {
+   "name": "pyxirr",
+   "version": "0.10.8",
+   "license": "The Unlicense (Unlicense)",
+   "dev_only": false
+  },
+  {
+   "name": "PyYAML",
+   "version": "6.0.4",
+   "license": "MIT",
+   "dev_only": false
+  },
+  {
+   "name": "sortedcontainers",
+   "version": "2.4.0",
+   "license": "Apache Software",
+   "dev_only": false
+  },
+  {
+   "name": "starlette",
+   "version": "1.10.0",
+   "license": "BSD-3-Clause",
+   "dev_only": false
+  },
+  {
+   "name": "typing-inspection",
+   "version": "0.4.5",
+   "license": "MIT",
+   "dev_only": false
+  },
+  {
+   "name": "typing_extensions",
+   "version": "4.16.0",
+   "license": "PSF-2.0",
+   "dev_only": false
+  },
+  {
+   "name": "uvicorn",
+   "version": "0.55.0",
+   "license": "BSD-3-Clause",
+   "dev_only": false
+  },
+  {
+   "name": "watchfiles",
+   "version": "1.3.0",
+   "license": "MIT",
+   "dev_only": false
+  },
+  {
+   "name": "websockets",
+   "version": "17.4",
+   "license": "BSD-3-Clause",
+   "dev_only": false
+  }
+ ]
+}

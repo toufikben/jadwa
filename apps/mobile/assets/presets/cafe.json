@@ -1,0 +1,108 @@
+{
+  "title": "مقهى — وهران",
+  "description": "مثال افتراضي: مقهى بمساحة مستأجرة ويد عاملة.",
+  "inputs": {
+    "capex": {
+      "contingency_pct": "0.10",
+      "deposit_months": 3,
+      "equipment": "2200000",
+      "equipment_life_years": 5,
+      "fit_out": "600000",
+      "fit_out_life_years": 10,
+      "permits": "80000",
+      "vehicles": "0",
+      "vehicles_life_years": 5
+    },
+    "country": "DZ",
+    "currency": "DZD",
+    "discount_rate_annual": "0.0574",
+    "financing": {
+      "annual_rate": "0.0574",
+      "bank_rate_subsidy_pct": "0",
+      "day_count": "ACT/365",
+      "grace_months": 9,
+      "loan_principal": "1500000",
+      "own_equity": "1500000",
+      "soft_loan_annual_rate": "0",
+      "soft_loan_grace_months": 18,
+      "soft_loan_principal": "0",
+      "soft_loan_term_months": 60,
+      "term_months": 60
+    },
+    "horizon_months": 60,
+    "opex_fixed": {
+      "admin_month": "15000",
+      "insurance_year": "48000",
+      "other_month": "0",
+      "rent_month": "90000",
+      "salaries_month": "150000",
+      "utilities_month": "45000"
+    },
+    "opex_variable": {
+      "commission_pct": "0.02",
+      "delivery_unit": "0",
+      "packaging_unit": "10",
+      "unit_cost": "95"
+    },
+    "owner_draw_month": "0",
+    "ramp_up_months": 3,
+    "revenue": {
+      "growth_pct_month": "0.015",
+      "maturity_month": 12,
+      "price_per_unit": "260",
+      "seasonality": [
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1"
+      ],
+      "unit_label": "وحدة",
+      "units_month_1": "2400",
+      "working_days_month": 30
+    },
+    "scenarios": {
+      "optimistic_cost_pct": "0",
+      "optimistic_demand_pct": "0.30",
+      "optimistic_price_pct": "0.05",
+      "pessimistic_cost_pct": "0.15",
+      "pessimistic_demand_pct": "-0.40",
+      "pessimistic_price_pct": "-0.10"
+    },
+    "schema_version": "2.0.0",
+    "sensitivity": {
+      "delta_pct": "0.20"
+    },
+    "tax": {
+      "activity_kind": "other_excluded",
+      "amounts_are": "TTC",
+      "casnos_annual": "43200",
+      "casnos_in_opex": true,
+      "cnas_employer_pct": "0.26",
+      "exemption_keeps_minimum": true,
+      "ibs_minimum_annual": "10000",
+      "ibs_rate": "0.26",
+      "ifu_ceiling": "8000000",
+      "ifu_eligible": false,
+      "ifu_minimum_annual": "30000",
+      "ifu_rate": "0.05",
+      "regime": "ibs",
+      "tax_exemption_months": 0,
+      "vat_rate": "0.19",
+      "vat_registered": true
+    },
+    "working_capital": {
+      "cash_buffer_months": 1,
+      "initial_stock": "250000",
+      "payable_days": 0,
+      "receivable_days": 0
+    }
+  }
+}

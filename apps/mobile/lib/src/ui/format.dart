@@ -1,0 +1,54 @@
+import 'package:decimal/decimal.dart';
+
+import '../engine/money.dart';
+
+/// تنسيق رقم عادي بلا فواصل آلاف (لحقول الإدخال).
+String plainNum(Decimal v) {
+  var s = v.toString();
+  if (s.contains('.')) {
+    s = s.replaceFirst(RegExp(r'0+$'), '');
+    if (s.endsWith('.')) s = s.substring(0, s.length - 1);
+  }
+  return s;
+}
+
+String moneyText(Decimal v) => '${fmtThousands(v, fractionDigits: 2)} دج';
+
+String numberText(Decimal v) => fmtThousands(v, fractionDigits: 2);
+
+String percentText(Decimal v) => '${fmtThousands(v, fractionDigits: 2)}%';
+
+const String _arabicIndic = '٠١٢٣٤٥٦٧٨٩';
+const String _persian = '۰۱۲۳۴۵۶۷۸۹';
+
+String normalizeDigits(String input) {
+  final buf = StringBuffer();
+  for (final rune in input.runes) {
+    final ch = String.fromCharCode(rune);
+    final ai = _arabicIndic.indexOf(ch);
+    final pi = _persian.indexOf(ch);
+    if (ai >= 0) {
+      buf.write(ai);
+    } else if (pi >= 0) {
+      buf.write(pi);
+    } else {
+      buf.write(ch);
+    }
+  }
+  return buf.toString();
+}
+
+/// يقرأ رقماً من نص المستخدم: أرقام عربية/فارسية، فواصل آلاف تُهمَل،
+/// والفاصلة العشرية العربية (٫) تُقبل. النقطة هي الفاصل العشري.
+Decimal? tryParseNumber(String raw) {
+  var s = normalizeDigits(raw).trim();
+  s = s.replaceAll('\u066C', '').replaceAll('\u00A0', '').replaceAll(' ', '');
+  s = s.replaceAll('\u066B', '.');
+  s = s.replaceAll(',', '');
+  if (s.isEmpty || s == '-' || s == '.' || s == '-.') return null;
+  try {
+    return Decimal.parse(s);
+  } catch (_) {
+    return null;
+  }
+}

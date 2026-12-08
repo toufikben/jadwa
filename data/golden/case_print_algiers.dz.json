@@ -1,0 +1,295 @@
+{
+  "_meta": {
+    "engine_version": "2.0.0",
+    "note": "أرقام محسوبة بالمحرّك ومراجَعة يدوياً للعقلانية. أي انحراف عنها تفشل اختباراته.",
+    "schema_version": "2.0.0",
+    "slug": "print_algiers",
+    "title": "مطبعة رقمية — الجزائر العاصمة | IFU، بلا قرض"
+  },
+  "expected": {
+    "bep_units_month": "1567.27",
+    "bep_value_month": "282109.09",
+    "dscr_min": null,
+    "first_cash_negative_month": 1,
+    "gross_margin_pct": "61.98",
+    "ifu_exit_year": null,
+    "initial_capex": "2981200.00",
+    "inputs_hash": "47694291ddf11f86693d64172156f3801e21d0ec9faf38cb3f8e632daffe8e34",
+    "irr": "-0.144007",
+    "irr_note": null,
+    "monte_carlo": {
+      "cost_range_pct": "0.15",
+      "demand_range_pct": "0.30",
+      "iterations": 2000,
+      "npv_p5": "-5239391.46",
+      "npv_p50": "-2626172.98",
+      "npv_p95": "431108.56",
+      "price_range_pct": "0.15",
+      "seed": 42,
+      "share_of_scenarios_positive": "0.08",
+      "share_with_cash_shortfall": "1.00"
+    },
+    "monthly_sample": {
+      "m1": {
+        "cogs": "70000.00",
+        "cumulative_cash": "-84000.00",
+        "debt_service": "0.00",
+        "ebitda": "-62400.00",
+        "month": 1,
+        "opex": "168800.00",
+        "revenue": "180000.00",
+        "tax": "21600.00",
+        "units": "1000.00"
+      },
+      "m12": {
+        "cogs": "164912.85",
+        "cumulative_cash": "148486.17",
+        "debt_service": "0.00",
+        "ebitda": "86748.77",
+        "month": 12,
+        "opex": "168800.00",
+        "revenue": "424061.62",
+        "tax": "50887.39",
+        "units": "2355.90"
+      },
+      "m_last": {
+        "cogs": "164912.85",
+        "cumulative_cash": "1869832.23",
+        "debt_service": "0.00",
+        "ebitda": "86748.77",
+        "month": 60,
+        "opex": "168800.00",
+        "revenue": "424061.62",
+        "tax": "50887.39",
+        "units": "2355.90"
+      }
+    },
+    "npv": "-1385575.11",
+    "payback_month": null,
+    "peak_funding_gap": "84000.00",
+    "runway_months": "1.00",
+    "scenarios": [
+      {
+        "cost_shift_pct": "0.15",
+        "demand_shift_pct": "-0.40",
+        "dscr_min": null,
+        "irr": null,
+        "name": "pessimistic",
+        "npv": "-7521040.33",
+        "payback_month": null,
+        "peak_funding_gap": "5199268.53",
+        "price_shift_pct": "-0.10"
+      },
+      {
+        "cost_shift_pct": "0",
+        "demand_shift_pct": "0",
+        "dscr_min": null,
+        "irr": "-0.144007",
+        "name": "base",
+        "npv": "-1385575.11",
+        "payback_month": null,
+        "peak_funding_gap": "84000.00",
+        "price_shift_pct": "0"
+      },
+      {
+        "cost_shift_pct": "0",
+        "demand_shift_pct": "0.30",
+        "dscr_min": null,
+        "irr": "0.437234",
+        "name": "optimistic",
+        "npv": "3029311.83",
+        "payback_month": 28,
+        "peak_funding_gap": "47184.00",
+        "price_shift_pct": "0.05"
+      }
+    ],
+    "sensitivity": [
+      {
+        "delta_pct": "0.20",
+        "npv_high": "2413414.95",
+        "npv_low": "-5184565.98",
+        "swing_pct": "548.36",
+        "variable": "price_per_unit"
+      },
+      {
+        "delta_pct": "0.20",
+        "npv_high": "734568.26",
+        "npv_low": "-3505719.30",
+        "swing_pct": "306.03",
+        "variable": "units_month_1"
+      },
+      {
+        "delta_pct": "0.20",
+        "npv_high": "-3064421.79",
+        "npv_low": "293271.58",
+        "swing_pct": "242.33",
+        "variable": "unit_cost"
+      },
+      {
+        "delta_pct": "0.20",
+        "npv_high": "-2458766.89",
+        "npv_low": "-312383.34",
+        "swing_pct": "154.91",
+        "variable": "salaries_month"
+      },
+      {
+        "delta_pct": "0.20",
+        "npv_high": "-1884118.58",
+        "npv_low": "-887031.64",
+        "swing_pct": "71.96",
+        "variable": "rent_month"
+      },
+      {
+        "delta_pct": "0.20",
+        "npv_high": "-1069124.68",
+        "npv_low": "-1693162.30",
+        "swing_pct": "45.04",
+        "variable": "growth_pct_month"
+      },
+      {
+        "delta_pct": "0.20",
+        "npv_high": "-1432960.25",
+        "npv_low": "-1335909.59",
+        "swing_pct": "7.00",
+        "variable": "discount_rate_annual"
+      }
+    ],
+    "totals": {
+      "debt_service_sum": "0.00",
+      "ebitda_sum": "4854207.47",
+      "revenue_sum": "24869793.89",
+      "tax_sum": "2984375.06"
+    },
+    "warnings": [
+      {
+        "code": "FUNDING_GAP",
+        "field": "financing.own_equity",
+        "message_ar": "التمويل المتاح أقل من الحاجة الابتدائية بـ 81,200.00 دج. هذه فجوة تمويل ابتدائية — الحل تمويل إضافي، لا تحسين تشغيلي.",
+        "severity": "caution"
+      },
+      {
+        "code": "CNAS_EMPLOYER_CONTRIBUTION",
+        "field": "opex_fixed.salaries_month",
+        "message_ar": "اشتراك CNAS على المشغّل: 20,800.00 دج/شهر (26% من 80,000.00) — مُضمَّن في الحساب.",
+        "severity": "info"
+      },
+      {
+        "code": "CASNOS_CONTRIBUTION",
+        "field": "tax.casnos_annual",
+        "message_ar": "اشتراك CASNOS: 43,200.00 دج/سنة (3,600.00 دج/شهر) — يُدفع حتى لو كان المشروع خاسراً.",
+        "severity": "info"
+      },
+      {
+        "code": "DEPRECIATION_IS_NON_CASH",
+        "field": "capex",
+        "message_ar": "الاستهلاك (الاهتلاك): 460,000.00 دج/سنة يُخصم من الوعاء الضريبي (قيد محاسبي، لا نقد يخرج).",
+        "severity": "info"
+      }
+    ],
+    "working_capital_need": "248800.00"
+  },
+  "inputs": {
+    "capex": {
+      "contingency_pct": "0.08",
+      "deposit_months": 2,
+      "equipment": "2200000",
+      "equipment_life_years": 5,
+      "fit_out": "200000",
+      "fit_out_life_years": 10,
+      "permits": "40000",
+      "vehicles": "0",
+      "vehicles_life_years": 5
+    },
+    "country": "DZ",
+    "currency": "DZD",
+    "discount_rate_annual": "0.0574",
+    "financing": {
+      "annual_rate": "0",
+      "bank_rate_subsidy_pct": "0",
+      "day_count": "ACT/365",
+      "grace_months": 0,
+      "loan_principal": "0",
+      "own_equity": "2900000",
+      "soft_loan_annual_rate": "0",
+      "soft_loan_grace_months": 18,
+      "soft_loan_principal": "0",
+      "soft_loan_term_months": 60,
+      "term_months": 0
+    },
+    "horizon_months": 60,
+    "opex_fixed": {
+      "admin_month": "8000",
+      "insurance_year": "0",
+      "other_month": "0",
+      "rent_month": "45000",
+      "salaries_month": "80000",
+      "utilities_month": "15000"
+    },
+    "opex_variable": {
+      "commission_pct": "0",
+      "delivery_unit": "0",
+      "packaging_unit": "10",
+      "unit_cost": "60"
+    },
+    "owner_draw_month": "0",
+    "ramp_up_months": 2,
+    "revenue": {
+      "growth_pct_month": "0.015",
+      "maturity_month": 12,
+      "price_per_unit": "180",
+      "seasonality": [
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1",
+        "1"
+      ],
+      "unit_label": "وحدة",
+      "units_month_1": "2000",
+      "working_days_month": 30
+    },
+    "scenarios": {
+      "optimistic_cost_pct": "0",
+      "optimistic_demand_pct": "0.30",
+      "optimistic_price_pct": "0.05",
+      "pessimistic_cost_pct": "0.15",
+      "pessimistic_demand_pct": "-0.40",
+      "pessimistic_price_pct": "-0.10"
+    },
+    "schema_version": "2.0.0",
+    "sensitivity": {
+      "delta_pct": "0.20"
+    },
+    "tax": {
+      "activity_kind": "services",
+      "amounts_are": "TTC",
+      "casnos_annual": "43200",
+      "casnos_in_opex": true,
+      "cnas_employer_pct": "0.26",
+      "exemption_keeps_minimum": true,
+      "ibs_minimum_annual": "10000",
+      "ibs_rate": "0.26",
+      "ifu_ceiling": "8000000",
+      "ifu_eligible": true,
+      "ifu_minimum_annual": "30000",
+      "ifu_rate": "0.12",
+      "regime": "ifu",
+      "tax_exemption_months": 0,
+      "vat_rate": "0.19",
+      "vat_registered": false
+    },
+    "working_capital": {
+      "cash_buffer_months": 1,
+      "initial_stock": "80000",
+      "payable_days": 0,
+      "receivable_days": 30
+    }
+  }
+}
