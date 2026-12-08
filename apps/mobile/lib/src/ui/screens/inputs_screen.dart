@@ -458,6 +458,18 @@ class _InputsScreenState extends State<InputsScreen> {
                 _num('receivableDays', 'أيام التحصيل', isInt: true),
                 _num('payableDays', 'أيام السداد للمورد', isInt: true),
               ),
+              const SizedBox(height: 6),
+              Text(
+                'ملاحظة صريحة: «أيام التحصيل/السداد» و«أيام العمل/شهر» تُسجَّل '
+                'للتقرير لكنها لا تدخل الحساب في هذا الإصدار (نفس سلوك المحرّك '
+                'المرجعي v2). رأس المال العامل المحسوب = المخزون الأولي + '
+                '(شهور السيولة × المصاريف الشهرية).',
+                style: TextStyle(
+                  fontSize: 11.5,
+                  height: 1.55,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
             ],
           ),
           SectionCard(

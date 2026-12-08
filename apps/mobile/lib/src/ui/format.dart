@@ -39,12 +39,28 @@ String normalizeDigits(String input) {
 }
 
 /// يقرأ رقماً من نص المستخدم: أرقام عربية/فارسية، فواصل آلاف تُهمَل،
-/// والفاصلة العشرية العربية (٫) تُقبل. النقطة هي الفاصل العشري.
+/// والفاصلة العشرية العربية (٫) والنقطة تُقبلان.
+///
+/// قاعدة الفاصلة الواحدة `,`:
+///   - ثلاثة أرقام بعدها ⇒ فاصل آلاف  (1,500 → 1500)
+///   - غير ذلك            ⇒ فاصلة عشرية (12,5 → 12.5)
 Decimal? tryParseNumber(String raw) {
   var s = normalizeDigits(raw).trim();
   s = s.replaceAll('\u066C', '').replaceAll('\u00A0', '').replaceAll(' ', '');
   s = s.replaceAll('\u066B', '.');
-  s = s.replaceAll(',', '');
+
+  final commaCount = ','.allMatches(s).length;
+  if (commaCount == 1 && !s.contains('.')) {
+    final after = s.split(',').last;
+    if (after.length != 3) {
+      s = s.replaceAll(',', '.');
+    } else {
+      s = s.replaceAll(',', '');
+    }
+  } else {
+    s = s.replaceAll(',', '');
+  }
+
   if (s.isEmpty || s == '-' || s == '.' || s == '-.') return null;
   try {
     return Decimal.parse(s);
