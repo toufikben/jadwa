@@ -10,7 +10,15 @@
 | Job | ماذا يفعل |
 | --- | --- |
 | `build-apk` | `flutter analyze` + `flutter test` + `flutter build apk --release` + رفع الـ APK |
-| `emulator-test` | تشغيل رحلة كاملة على محاكي Android API 34 |
+| `emulator-test` | تشغيل رحلة كاملة على محاكي Android API 34 + لقطة شاشة |
+| `web-chrome` | رحلة كاملة على Chrome عبر DevTools Protocol + بناء web + لقطة headless |
+
+ملاحظة عملية على سكربت المحاكي: كل سطر في `script:` يُنفَّذ في صدفة
+مستقلة — **لا تتشارك المتغيرات بين الأسطر**. أي أمر يحتاج متغيراً من سطر آخر
+يجب دمجه بسطر واحد بـ `&&`. ولهذا السبب يُمرَّر مسار `adb` كاملاً في كل سطر.
+
+آخر حالة موثقة (2026-12-08): `build-apk` ✅، `web-chrome` ✅ (رحلة Chrome + لقطة)،
+`emulator-test` ✅ (الرحلة الكاملة تمر على المحاكي).
 
 تشغيل يدوي:
 
@@ -64,8 +72,14 @@ gh run download <run-id> -n jadwa-release-apk -D ./out-apk
 cd apps/mobile
 flutter pub get
 flutter analyze     # صفر ملاحظات
-flutter test        # تطابق ذهبي + دخان + تنسيق أرقام
+flutter test        # تطابق ذهبي + دخان + تنسيق أرقام + بصمة المصدر
 ```
+
+بصمة `inputs_hash` التي يعرضها التطبيق تُحسب من «مستند المصدر»
+(النصّ الحرفي كما استورد، مع استبدال الحقول المعدَّلة فقط) —
+وهي مطابقة لـ `inputs_hash` في ملفات الجولد في `data/golden/`.
+اختبار `source_inputs_test.dart` يثبت البصمة النموذجية (bakery/cafe/print)
+والتطابق الحرفي للنص.
 
 ## 5) إعادة توليد الحالات الذهبية (نادراً)
 
