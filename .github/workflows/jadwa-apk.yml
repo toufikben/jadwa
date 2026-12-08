@@ -103,12 +103,11 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
           script: |
             /usr/local/lib/android/sdk/platform-tools/adb wait-for-device
-            cd apps/mobile
-            flutter test integration_test/app_test.dart
-            mkdir -p screenshots
+            cd apps/mobile && flutter test integration_test/app_test.dart
+            mkdir -p apps/mobile/screenshots
             /usr/local/lib/android/sdk/platform-tools/adb shell am start -n dz.jadwa.jadwa/.MainActivity || true
             sleep 6
-            /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p > screenshots/android-home.png || true
+            /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p > apps/mobile/screenshots/android-home.png || true
 
       - name: Upload emulator screenshot + logs
         if: always()
