@@ -107,7 +107,7 @@ jobs:
             mkdir -p apps/mobile/screenshots
             cd apps/mobile && (flutter install -d emulator-5554 --debug || true)
             /usr/local/lib/android/sdk/platform-tools/adb shell monkey -p dz.jadwa.jadwa -c android.intent.category.LAUNCHER 1 || true
-            sleep 6
+            sleep 15
             /usr/local/lib/android/sdk/platform-tools/adb exec-out screencap -p > apps/mobile/screenshots/android-home.png || true
 
       - name: Upload emulator screenshot + logs
