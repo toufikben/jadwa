@@ -10,17 +10,6 @@ plugins {
 val jadwaKeystorePath = System.getenv("JADWA_KEYSTORE_PATH")
 val jadwaHasSigning = !jadwaKeystorePath.isNullOrEmpty()
 
-signingConfigs {
-    if (jadwaHasSigning) {
-        create("release") {
-            storeFile = file(jadwaKeystorePath!!)
-            storePassword = System.getenv("JADWA_KEYSTORE_PASSWORD")
-            keyAlias = System.getenv("JADWA_KEY_ALIAS")
-            keyPassword = System.getenv("JADWA_KEY_PASSWORD")
-        }
-    }
-}
-
 android {
     namespace = "dz.jadwa.jadwa"
     compileSdk = flutter.compileSdkVersion
@@ -44,6 +33,17 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    signingConfigs {
+        if (jadwaHasSigning) {
+            create("release") {
+                storeFile = file(jadwaKeystorePath!!)
+                storePassword = System.getenv("JADWA_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("JADWA_KEY_ALIAS")
+                keyPassword = System.getenv("JADWA_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
