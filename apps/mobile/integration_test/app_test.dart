@@ -82,7 +82,7 @@ void main() {
       find.textContaining('1f866d80d96a'),
       find.byType(Scrollable).first,
       const Offset(0, -400),
-      maxDrags: 200,
+      maxIteration: 200,
     );
     expect(find.textContaining('1f866d80d96a'), findsOneWidget);
     await shot(tester, '03-results');
@@ -146,7 +146,7 @@ void main() {
       find.textContaining('1f866d80d96a'),
       find.byType(Scrollable).first,
       const Offset(0, -400),
-      maxDrags: 200,
+      maxIteration: 200,
     );
     expect(find.textContaining('1f866d80d96a'), findsOneWidget);
     await tester.pumpAndSettle();
@@ -165,7 +165,7 @@ void main() {
       find.textContaining('رأس المال الابتدائي صفر'),
       find.byType(Scrollable).first,
       const Offset(0, -400),
-      maxDrags: 200,
+      maxIteration: 200,
     );
     expect(find.textContaining('رأس المال الابتدائي صفر'), findsOneWidget);
     await shot(tester, '06-blank');
