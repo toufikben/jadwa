@@ -240,12 +240,24 @@ void main() {
     if (find.textContaining('قيمة غير صالحة').evaluate().isNotEmpty) {
       // ويب: الحروف قُبلت في الحقل فظهر الخطأ الصريح — المسار مُتحقق.
     } else if (find.text('نتائج — مشروعي').evaluate().isNotEmpty) {
-      // محاكي: لوحة الأرقام ترفض الحروف فحُسب الفراغ صفراً — ارجع وجرّب
-      // إدخالاً غير رقمي تقبله اللوحة حتماً: نقطة عشرية يتيمة.
-      await backOnce(tester);
-      await tester.enterText(priceField, '.');
-      await tester.tap(find.text('احسب النتائج'));
-      await waitFor(tester, find.textContaining('قيمة غير صالحة'));
+      // محاكي: لوحة الأرقام ترفض الحروف فحُسب الفراغ صفراً. جرّب بالتسلسل
+      // إدخالات غير رقمية قد تقبلها لوحات رقمية مختلفة (نقطة يتيمة، نقطتان،
+      // سالب) — المنطق نفسه مثبت وحدوياً في validation_test.
+      var verified = false;
+      for (final candidate in ['.', '1.2.3', '-5']) {
+        await backOnce(tester);
+        await tester.enterText(priceField, candidate);
+        await tester.tap(find.text('احسب النتائج'));
+        await tester.pump(const Duration(milliseconds: 800));
+        if (find.textContaining('قيمة غير صالحة').evaluate().isNotEmpty ||
+            find.textContaining('لا يمكن أن يكون سالباً').evaluate().isNotEmpty) {
+          verified = true;
+          break;
+        }
+        if (find.text('نتائج — مشروعي').evaluate().isEmpty) break;
+      }
+      expect(verified, isTrue,
+          reason: 'لم تظهر رسالة تحقق بعد أي إدخال غير رقمي/$سالب');
     } else {
       fail('لا رسالة خطأ ولا نتائج بعد إدخال غير رقمي في حقل السعر');
     }

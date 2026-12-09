@@ -191,17 +191,16 @@ class _InputsScreenState extends State<InputsScreen> {
         'exemptionKeepsMinimum': _exemptionKeepsMinimum,
       };
 
-  String _sourceHash(FinancialInputs inputs) {
+  Map<String, dynamic> _sourceDoc(FinancialInputs inputs) {
     final current = <String, String>{
       for (final e in _allControllers()) e.key: e.value.text,
     };
-    final doc = buildSourceInputs(
+    return buildSourceInputs(
       template: widget.sourceInputs ?? inputs.toJson(),
       seeded: _seeded,
       current: current,
       states: _buildStates(),
     );
-    return inputsHash(doc);
   }
 
   Decimal _d(String key) => tryParseNumber(_c[key]!.text) ?? Decimal.zero;
@@ -339,9 +338,12 @@ class _InputsScreenState extends State<InputsScreen> {
     try {
       final inputs = _read();
       final outputs = compute(inputs);
-      final hash = _sourceHash(inputs);
+      final doc = _sourceDoc(inputs);
+      final hash = inputsHash(doc);
       if (widget.persist) {
-        await ProjectStore.save(widget.projectName, inputs);
+        // احفظ المستند الحرفي نفسه — التطبيع عبر toJson كان يغيّر البصمة
+        // بعد إعادة التحميل (اكتشفته رحلة الاستمرارية في الرقابة).
+        await ProjectStore.saveRaw(widget.projectName, doc);
       }
       if (!mounted) return;
       // «ماذا لو» طبقة واجهة خالصة: فشلها لا يمنع عرض النتائج الأساسية.

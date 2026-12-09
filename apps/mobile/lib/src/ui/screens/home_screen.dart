@@ -61,7 +61,9 @@ class _HomeScreenState extends State<HomeScreen> {
         // الحفظ يحدث عند الحساب داخل شاشة الإدخال — عند الرجوع أعد التحميل
         // ليظهر زر «متابعة آخر مشروع» فوراً (وإلا بقيت البيانات القديمة).
         .then((_) {
-      if (mounted) setState(() => _future = _load());
+      if (!mounted) return;
+      final fresh = _load();
+      setState(() => _future = fresh);
     });
   }
 

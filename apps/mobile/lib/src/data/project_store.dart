@@ -15,6 +15,14 @@ class ProjectStore {
     await prefs.setString(_kName, name);
   }
 
+  /// حفظ مستند المصدر الحرفي (لا `toJson` المُطبَّع) — هكذا تبقى بصمة
+  /// المدخلات بعد إعادة التحميل مطابقة لبصمة ما عرضه التطبيق أول مرة.
+  static Future<void> saveRaw(String name, Map<String, dynamic> doc) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kInputs, jsonEncode(doc));
+    await prefs.setString(_kName, name);
+  }
+
   static Future<({String name, FinancialInputs inputs, Map<String, dynamic> rawInputs})?>
       load() async {
     final prefs = await SharedPreferences.getInstance();
