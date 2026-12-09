@@ -139,6 +139,7 @@ void main() {
     await backOnce(tester); // نتائج ← إدخال
     await backOnce(tester); // إدخال ← رئيسية
     await waitFor(tester, find.textContaining('متابعة آخر مشروع'));
+    expect(find.text('مشاريعي المحفوظة'), findsOneWidget);
     await tester.tap(find.textContaining('متابعة آخر مشروع'));
     await waitFor(tester, find.text('احسب النتائج'));
     await tester.tap(find.text('احسب النتائج'));

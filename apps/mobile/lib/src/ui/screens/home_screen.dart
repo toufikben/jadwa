@@ -9,10 +9,9 @@ import 'methodology_screen.dart';
 
 class _HomeData {
   final List<Preset> presets;
-  final ({String name, FinancialInputs inputs, Map<String, dynamic> rawInputs})?
-      last;
+  final List<SavedProject> projects;
 
-  const _HomeData(this.presets, this.last);
+  const _HomeData(this.presets, this.projects);
 }
 
 class HomeScreen extends StatefulWidget {
@@ -40,11 +39,92 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<_HomeData> _load() async {
     if (widget.presets != null) {
-      return _HomeData(widget.presets!, widget.last);
+      final last = widget.last;
+      return _HomeData(widget.presets!, [
+        if (last != null)
+          SavedProject(
+              id: last.name,
+              name: last.name,
+              doc: last.rawInputs,
+              updatedAt: 0),
+      ]);
     }
     final presets = await loadPresets();
-    final last = await ProjectStore.load();
-    return _HomeData(presets, last);
+    final projects = await ProjectStore.list();
+    return _HomeData(presets, projects);
+  }
+
+  FinancialInputs? _entryInputs(SavedProject e) {
+    try {
+      return FinancialInputs.fromJson(e.doc);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  String _fmtDate(int ms) {
+    if (ms <= 0) return '—';
+    final d = DateTime.fromMillisecondsSinceEpoch(ms);
+    String two(int v) => v.toString().padLeft(2, '0');
+    return '${d.year}/${two(d.month)}/${two(d.day)}';
+  }
+
+  void _reload() {
+    if (!mounted) return;
+    final fresh = _load();
+    setState(() {
+      _future = fresh;
+    });
+  }
+
+  Future<void> _confirmDelete(SavedProject e) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('حذف المشروع؟'),
+        content: Text('سيُحذف «${e.name}» نهائياً من هذا الجهاز.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('إلغاء')),
+          FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: const Text('حذف')),
+        ],
+      ),
+    );
+    if (ok == true) {
+      await ProjectStore.delete(e.id);
+      _reload();
+    }
+  }
+
+  Future<void> _renameProject(SavedProject e) async {
+    final controller = TextEditingController(text: e.name);
+    final newName = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('إعادة تسمية المشروع'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'الاسم الجديد'),
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('إلغاء')),
+          FilledButton(
+              onPressed: () =>
+                  Navigator.of(ctx).pop(controller.text.trim()),
+              child: const Text('حفظ')),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (newName == null || newName.isEmpty || newName == e.name) return;
+    await ProjectStore.rename(e.id, newName);
+    _reload();
   }
 
   void _openInputs(FinancialInputs inputs, String name,
@@ -114,18 +194,22 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Text('تعذّر تحميل القوالب: ${snapshot.error}'),
             );
           }
+          final lastEntry =
+              data.projects.isEmpty ? null : data.projects.first;
+          final lastInputs =
+              lastEntry == null ? null : _entryInputs(lastEntry);
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
             children: [
               _Hero(scheme: scheme),
               const SizedBox(height: 16),
-              if (data.last != null) ...[
+              if (lastEntry != null && lastInputs != null) ...[
                 FilledButton.tonalIcon(
                   onPressed: () => _openInputs(
-                      data.last!.inputs, data.last!.name,
-                      sourceInputs: data.last!.rawInputs),
+                      lastInputs, lastEntry.name,
+                      sourceInputs: lastEntry.doc),
                   icon: const Icon(Icons.history),
-                  label: Text('متابعة آخر مشروع — ${data.last!.name}'),
+                  label: Text('متابعة آخر مشروع — ${lastEntry.name}'),
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(48),
                   ),
@@ -140,6 +224,66 @@ class _HomeScreenState extends State<HomeScreen> {
                   minimumSize: const Size.fromHeight(52),
                 ),
               ),
+              if (!_injected && data.projects.isNotEmpty) ...[
+                const SizedBox(height: 20),
+                Text('مشاريعي المحفوظة',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: scheme.onSurfaceVariant,
+                    )),
+                const SizedBox(height: 6),
+                for (final e in data.projects)
+                  Card(
+                    elevation: 0,
+                    margin: const EdgeInsets.symmetric(vertical: 4),
+                    clipBehavior: Clip.antiAlias,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      side: BorderSide(
+                          color: scheme.outlineVariant.withValues(alpha: 0.7)),
+                    ),
+                    child: ListTile(
+                      onTap: () {
+                        final inp = _entryInputs(e);
+                        if (inp == null) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                  content:
+                                      Text('تعذّر فتح المشروع المحفوظ.')));
+                          return;
+                        }
+                        _openInputs(inp, e.name, sourceInputs: e.doc);
+                      },
+                      contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 4),
+                      leading: CircleAvatar(
+                        backgroundColor: scheme.primaryContainer,
+                        foregroundColor: scheme.onPrimaryContainer,
+                        child: const Icon(Icons.folder_open_outlined),
+                      ),
+                      title: Text(e.name,
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Text('آخر تعديل: ${_fmtDate(e.updatedAt)}',
+                          style: const TextStyle(fontSize: 12)),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            tooltip: 'إعادة تسمية',
+                            icon: const Icon(Icons.edit_outlined, size: 20),
+                            onPressed: () => _renameProject(e),
+                          ),
+                          IconButton(
+                            tooltip: 'حذف',
+                            icon: const Icon(Icons.delete_outline, size: 20),
+                            onPressed: () => _confirmDelete(e),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
               const SizedBox(height: 20),
               Text('أو جرّب مثالاً جاهزاً',
                   style: TextStyle(
