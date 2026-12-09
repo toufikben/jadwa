@@ -241,9 +241,12 @@ void main() {
       await tester.tap(find.text('احسب النتائج'));
       await waitFor(tester, find.textContaining('قيمة غير صالحة'));
       expect(find.text('احسب النتائج'), findsOneWidget);
-      // دع SnackBar يختفي كي لا يغطي زر الحساب.
-      await tester.pump(const Duration(seconds: 5));
-      await tester.pump(const Duration(milliseconds: 300));
+      // أخفِ SnackBar صراحة كي لا يغطي زر الحساب عند النقر الثاني.
+      tester
+          .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger).first)
+          .hideCurrentSnackBar();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 500));
     }
     // المحاكي: IME الأرقام يرفض الحروف/النقاط/السالب كلياً (الحقل يبقى
     // «0» مهما حاولنا — مُتحقق بالطباعة في run سابق). منطق الرفض مثبت
