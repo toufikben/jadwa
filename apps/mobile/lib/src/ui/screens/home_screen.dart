@@ -63,7 +63,9 @@ class _HomeScreenState extends State<HomeScreen> {
         .then((_) {
       if (!mounted) return;
       final fresh = _load();
-      setState(() => _future = fresh);
+      setState(() {
+        _future = fresh;
+      });
     });
   }
 

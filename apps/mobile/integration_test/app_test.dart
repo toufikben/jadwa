@@ -234,11 +234,24 @@ void main() {
     final priceField = find.widgetWithText(TextField, 'سعر الوحدة');
     await tester.ensureVisible(priceField);
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.enterText(priceField, 'abc');
+
+    String fieldTextNow() => tester
+        .widget<EditableText>(
+            find.descendant(of: priceField, matching: find.byType(EditableText)))
+        .controller
+        .text;
+
+    // محاولة أولى عبر testTextInput (تجاوز IME الحقيقي إن دعمه المنفّذ).
+    await tester.tap(priceField);
+    await tester.pump(const Duration(milliseconds: 300));
+    tester.binding.testTextInput.enterText('abc');
+    await tester.pump(const Duration(milliseconds: 300));
+    debugPrint('J5 field after testTextInput(abc): «${fieldTextNow()}»');
+
     await tester.tap(find.text('احسب النتائج'));
     await tester.pump(const Duration(milliseconds: 800));
     if (find.textContaining('قيمة غير صالحة').evaluate().isNotEmpty) {
-      // ويب: الحروف قُبلت في الحقل فظهر الخطأ الصريح — المسار مُتحقق.
+      // المنطق مُتحقق عبر SnackBar حقيقي.
     } else if (find.text('نتائج — مشروعي').evaluate().isNotEmpty) {
       // محاكي: لوحة الأرقام ترفض الحروف فحُسب الفراغ صفراً. جرّب بالتسلسل
       // إدخالات غير رقمية قد تقبلها لوحات رقمية مختلفة (نقطة يتيمة، نقطتان،
@@ -247,6 +260,8 @@ void main() {
       for (final candidate in ['.', '1.2.3', '-5']) {
         await backOnce(tester);
         await tester.enterText(priceField, candidate);
+        await tester.pump(const Duration(milliseconds: 300));
+        debugPrint('J5 candidate «$candidate» -> field «${fieldTextNow()}»');
         await tester.tap(find.text('احسب النتائج'));
         await tester.pump(const Duration(milliseconds: 800));
         if (find.textContaining('قيمة غير صالحة').evaluate().isNotEmpty ||
