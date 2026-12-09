@@ -11,6 +11,7 @@
 library;
 
 import 'package:decimal/decimal.dart';
+import 'package:rational/rational.dart';
 
 import '../engine/calc.dart';
 import '../engine/models.dart';
@@ -271,7 +272,9 @@ List<SensitivityView> computeSensitivity(FinancialInputs inp, Decimal baseNpv) {
       npvLow: q2(npvLow),
       npvHigh: q2(npvHigh),
       impact: q2(impact),
-      swingPct: q2(impact / baseAbs * Decimal.fromInt(100)),
+      swingPct: q2r(impact.toRational() /
+          baseAbs.toRational() *
+          Rational(BigInt.from(100))),
       deltaPct: delta,
     ));
   }
