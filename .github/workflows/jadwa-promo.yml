@@ -1,0 +1,50 @@
+name: Jadwa Promo Videos
+
+# بناء خارجي بالكامل على عدّائات GitHub (لا معالجة على الجهاز المحلي).
+# الاستخدام: Actions ← Jadwa Promo Videos ← Run workflow.
+# المخرجات: artifacts ‏jadwa-promo-videos (mp4) وjadwa-promo-frames (لقطات تحقق).
+
+on:
+  workflow_dispatch:
+
+jobs:
+  promo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Dependencies
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core
+          pip install --quiet Pillow arabic-reshaper python-bidi
+
+      - name: Font (Noto Kufi Arabic — OFL)
+        run: |
+          mkdir -p ops/promo/fonts
+          curl -sL -o ops/promo/fonts/NotoKufiArabic.ttf \
+            "https://github.com/google/fonts/raw/main/ofl/notokufiarabic/NotoKufiArabic%5Bwght%5D.ttf"
+          ls -la ops/promo/fonts/
+
+      - name: Build promo videos from evidence screenshots
+        run: python3 ops/promo/make_videos.py
+
+      - name: Upload videos
+        uses: actions/upload-artifact@v4
+        with:
+          name: jadwa-promo-videos
+          path: out/*.mp4
+          if-no-files-found: error
+
+      - name: Upload verification frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: jadwa-promo-frames
+          path: out/frames/*.png
+          if-no-files-found: ignore

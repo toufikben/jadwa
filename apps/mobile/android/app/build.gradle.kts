@@ -4,6 +4,23 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// توقيع الإصدار من أسرار CI عند توفرها (JADWA_KEYSTORE_PATH + كلمات المرور)،
+// وإلا التوقيع التجريبي كما كان (تطوير محلي وCI بلا أسرار يبقى أخضر).
+// انظر docs/store/DATA-SAFETY-AND-UPLOAD.md لخطوات إنشاء المفتاح.
+val jadwaKeystorePath = System.getenv("JADWA_KEYSTORE_PATH")
+val jadwaHasSigning = !jadwaKeystorePath.isNullOrEmpty()
+
+signingConfigs {
+    if (jadwaHasSigning) {
+        create("release") {
+            storeFile = file(jadwaKeystorePath!!)
+            storePassword = System.getenv("JADWA_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("JADWA_KEY_ALIAS")
+            keyPassword = System.getenv("JADWA_KEY_PASSWORD")
+        }
+    }
+}
+
 android {
     namespace = "dz.jadwa.jadwa"
     compileSdk = flutter.compileSdkVersion
@@ -31,9 +48,8 @@ android {
 
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(
+                if (jadwaHasSigning) "release" else "debug")
         }
     }
 }
