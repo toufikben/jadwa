@@ -48,11 +48,12 @@ Future<void> shot(WidgetTester tester, String name) async {
 }
 
 Future<void> backOnce(WidgetTester tester) async {
-  final b = find.byType(BackButton);
-  if (b.evaluate().isNotEmpty) {
-    await tester.tap(b.first);
-  }
-  await tester.pump(const Duration(milliseconds: 400));
+  // رجوع برمجي لا نقرة: نقرة BackButton تترك Future مُحروسة معلّقة على
+  // الويب (DDC) تسمّم الاختبارات اللاحقة بـ Guarded function conflict.
+  final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+  nav.pop();
+  await tester.pump(const Duration(milliseconds: 350));
+  await tester.pump(const Duration(milliseconds: 350));
 }
 
 void main() {
@@ -81,6 +82,7 @@ void main() {
       find.textContaining('1f866d80d96a'),
       find.byType(Scrollable).first,
       const Offset(0, -400),
+      maxDrags: 200,
     );
     expect(find.textContaining('1f866d80d96a'), findsOneWidget);
     await shot(tester, '03-results');
@@ -144,6 +146,7 @@ void main() {
       find.textContaining('1f866d80d96a'),
       find.byType(Scrollable).first,
       const Offset(0, -400),
+      maxDrags: 200,
     );
     expect(find.textContaining('1f866d80d96a'), findsOneWidget);
     await tester.pumpAndSettle();
@@ -162,6 +165,7 @@ void main() {
       find.textContaining('رأس المال الابتدائي صفر'),
       find.byType(Scrollable).first,
       const Offset(0, -400),
+      maxDrags: 200,
     );
     expect(find.textContaining('رأس المال الابتدائي صفر'), findsOneWidget);
     await shot(tester, '06-blank');
