@@ -247,6 +247,9 @@ void main() {
           .hideCurrentSnackBar();
       await tester.pump(const Duration(milliseconds: 500));
       await tester.pump(const Duration(milliseconds: 500));
+      // الاسترداد (إدخال صالح ← نتائج) مثبت على المحاكي أدناه وعلى الويب
+      // في بقية الرحلات — هنا نثبت رفض النص غير الرقمي باسم الحقل فقط.
+      return;
     }
     // المحاكي: IME الأرقام يرفض الحروف/النقاط/السالب كلياً (الحقل يبقى
     // «0» مهما حاولنا — مُتحقق بالطباعة في run سابق). منطق الرفض مثبت
