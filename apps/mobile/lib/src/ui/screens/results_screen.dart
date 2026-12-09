@@ -2,10 +2,12 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 
+import '../../data/entitlement.dart';
 import '../../engine/calc.dart';
 import '../../engine/models.dart';
 import '../format.dart';
 import '../export_pdf.dart';
+import '../pro_paywall.dart';
 import '../whatif.dart';
 import '../widgets.dart';
 import 'loan_schedule_screen.dart';
@@ -24,6 +26,9 @@ class ResultsScreen extends StatelessWidget {
   final List<ScenarioView>? scenarios;
   final List<SensitivityView>? sensitivity;
 
+  /// اشتراك Pro يفتح الأقسام المقفلة (افتراضياً مجاني).
+  final bool isPro;
+
   const ResultsScreen({
     super.key,
     required this.inputs,
@@ -32,6 +37,7 @@ class ResultsScreen extends StatelessWidget {
     required this.inputsHash,
     this.scenarios,
     this.sensitivity,
+    this.isPro = false,
   });
 
   Color _npvColor(BuildContext context) {
@@ -263,7 +269,7 @@ class ResultsScreen extends StatelessWidget {
               moneyText(row.npv),
               small: true,
             ),
-          if (scenarios != null && scenarios!.isNotEmpty) ...[
+          if (isPro && scenarios != null && scenarios!.isNotEmpty) ...[
             const SizedBox(height: 18),
             Text('السيناريوهات — ماذا لو تغيّرت الفرضيات؟',
                 style: TextStyle(
@@ -319,7 +325,7 @@ class ResultsScreen extends StatelessWidget {
               ),
             ],
           ],
-          if (sensitivity != null && sensitivity!.isNotEmpty) ...[
+          if (isPro && sensitivity != null && sensitivity!.isNotEmpty) ...[
             const SizedBox(height: 18),
             Text(
                 'تحليل الحساسية — أثر ±${percentText(sensitivity!.first.deltaPct.shift(2))} على NPV',
@@ -364,6 +370,45 @@ class ResultsScreen extends StatelessWidget {
               ),
             ],
           ],
+          if (!isPro) ...[
+            const SizedBox(height: 18),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: scheme.surfaceContainerHighest.withValues(alpha: 0.55),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.7)),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.lock_outline,
+                      size: 30, color: scheme.onSurfaceVariant),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('السيناريوهات وتحليل الحساسية — ميزة Pro',
+                            style: TextStyle(
+                                fontSize: 13.5, fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 3),
+                        Text(
+                            'اكتشف كيف تتحرك النتيجة عند تغيّر فرضياتك (طلب وسعر وتكلفة ±20%).',
+                            style: TextStyle(
+                                fontSize: 12,
+                                color: scheme.onSurfaceVariant)),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton.tonal(
+                    onPressed: () => showProDialog(context),
+                    child: const Text('رقِّ إلى Pro'),
+                  ),
+                ],
+              ),
+            ),
+          ],
           if (outputs.warnings.isNotEmpty) ...[
             const SizedBox(height: 18),
             Text('تحذيرات النموذج',
@@ -394,13 +439,21 @@ class ResultsScreen extends StatelessWidget {
               inputs.financing.softLoanPrincipal > Decimal.zero) ...[
             const SizedBox(height: 10),
             OutlinedButton.icon(
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => LoanScheduleScreen(
-                  inputs: inputs,
-                  projectName: projectName,
-                ),
-              )),
-              icon: const Icon(Icons.account_balance_outlined),
+              onPressed: () {
+                if (!isPro) {
+                  showProDialog(context);
+                  return;
+                }
+                Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => LoanScheduleScreen(
+                    inputs: inputs,
+                    projectName: projectName,
+                  ),
+                ));
+              },
+              icon: Icon(isPro
+                  ? Icons.account_balance_outlined
+                  : Icons.lock_outline),
               label: const Text('جدول سداد القروض'),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
@@ -418,14 +471,36 @@ class ResultsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           OutlinedButton.icon(
-            onPressed: () => showExportDialog(
-              context,
-              outputs: outputs,
-              projectName: projectName,
-              inputsHash: inputsHash,
-              scenarios: scenarios,
-              sensitivity: sensitivity,
-            ),
+            onPressed: () async {
+              if (isPro) {
+                await showExportDialog(
+                  context,
+                  outputs: outputs,
+                  projectName: projectName,
+                  inputsHash: inputsHash,
+                  scenarios: scenarios,
+                  sensitivity: sensitivity,
+                );
+                return;
+              }
+              final free = await Entitlement.freePdfAvailable();
+              if (!context.mounted) return;
+              if (free) {
+                await showExportDialog(
+                  context,
+                  outputs: outputs,
+                  projectName: projectName,
+                  inputsHash: inputsHash,
+                  scenarios: scenarios,
+                  sensitivity: sensitivity,
+                  onShared: () {
+                    Entitlement.consumeFreePdf();
+                  },
+                );
+              } else {
+                showProDialog(context);
+              }
+            },
             icon: const Icon(Icons.picture_as_pdf_outlined),
             label: const Text('تصدير PDF'),
             style: OutlinedButton.styleFrom(

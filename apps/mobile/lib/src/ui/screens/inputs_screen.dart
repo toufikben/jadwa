@@ -1,6 +1,7 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 
+import '../../data/entitlement.dart';
 import '../../data/project_store.dart';
 import '../../engine/calc.dart';
 import '../../engine/canonical.dart';
@@ -592,21 +593,35 @@ class _InputsScreenState extends State<InputsScreen> {
       final outputs = compute(inputs);
       final doc = _sourceDoc(inputs);
       final hash = inputsHash(doc);
+      final pro = await Entitlement.isPro();
       if (widget.persist) {
-        // احفظ المستند الحرفي نفسه — التطبيع عبر toJson كان يغيّر البصمة
-        // بعد إعادة التحميل (اكتشفته رحلة الاستمرارية في الرقابة).
-        await ProjectStore.saveRaw(widget.projectName, doc);
+        // حد المجاني: 3 مشاريع محفوظة. التحديث على مشروع قائم دائماً مسموح،
+        // والحساب نفسه لا يتوقف أبداً — يُحجب الحفظ فقط مع رسالة واضحة.
+        final existing = await ProjectStore.list();
+        final isNew = !existing.any((e) => e.name == widget.projectName);
+        if (pro || !isNew || existing.length < 3) {
+          // احفظ المستند الحرفي نفسه — التطبيع عبر toJson كان يغيّر البصمة
+          // بعد إعادة التحميل (اكتشفته رحلة الاستمرارية في الرقابة).
+          await ProjectStore.saveRaw(widget.projectName, doc);
+        } else {
+          _snack('وصلت حد المشاريع المجانية (3 مشاريع محفوظة). '
+              'احذف مشروعاً قديماً أو رقِّ إلى Pro لحفظ غير محدود — '
+              'النتيجة التالية محسوبة كاملة رغم ذلك.');
+        }
       }
       if (!mounted) return;
       // «ماذا لو» طبقة واجهة خالصة: فشلها لا يمنع عرض النتائج الأساسية.
+      // للمجاني لا تُحسب أصلاً (تظهر بطاقة قفل في النتائج).
       List<ScenarioView>? scenarios;
       List<SensitivityView>? sensitivity;
-      try {
-        scenarios = computeScenarios(inputs, outputs);
-        sensitivity = computeSensitivity(inputs, outputs.npv);
-      } catch (_) {
-        scenarios = null;
-        sensitivity = null;
+      if (pro) {
+        try {
+          scenarios = computeScenarios(inputs, outputs);
+          sensitivity = computeSensitivity(inputs, outputs.npv);
+        } catch (_) {
+          scenarios = null;
+          sensitivity = null;
+        }
       }
       await Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => ResultsScreen(
@@ -616,6 +631,7 @@ class _InputsScreenState extends State<InputsScreen> {
           inputsHash: hash,
           scenarios: scenarios,
           sensitivity: sensitivity,
+          isPro: pro,
         ),
       ));
     } on ArgumentError catch (e) {

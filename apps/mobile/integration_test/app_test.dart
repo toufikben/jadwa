@@ -61,7 +61,8 @@ void main() {
 
   testWidgets('رحلة كاملة: قالب المخبزة ← حساب ← نتائج ذهبية ← جدول شهري',
       (tester) async {
-    SharedPreferences.setMockInitialValues({});
+    // وضع Pro لهذه الرحلة لممارسة الأقسام الكاملة.
+    SharedPreferences.setMockInitialValues({'jadwa.pro.v1': true});
     app.main();
     await tester.pump();
 
@@ -332,7 +333,7 @@ void main() {
   });
 
   testWidgets('جدول سداد القروض: أصل وفائدة من قالب المخبزة', (tester) async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'jadwa.pro.v1': true});
     app.main();
     await tester.pump();
     await waitFor(tester, find.text('ابدأ من الصفر'));
@@ -353,5 +354,55 @@ void main() {
     await shot(tester, '15-loan-schedule');
     await backOnce(tester);
     await waitFor(tester, find.text('نتائج — مخبزة — البليدة'));
+  });
+
+  testWidgets('الوضع المجاني: أقسام مقفلة وحوار ترقية وتصدير أول مجاني',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    app.main();
+    await tester.pump();
+    await waitFor(tester, find.text('ابدأ من الصفر'));
+    await tester.tap(find.text('مخبزة — البليدة'));
+    await waitFor(tester, find.text('احسب النتائج'));
+    await tester.tap(find.text('احسب النتائج'));
+    await waitFor(tester, find.text('نتائج — مخبزة — البليدة'));
+
+    // بطاقة القفل ظاهرة والبيانات المقفلة غائبة.
+    await tester.dragUntilVisible(
+      find.textContaining('ميزة Pro'),
+      find.byType(Scrollable).first,
+      const Offset(0, -400),
+      maxIteration: 200,
+    );
+    expect(find.textContaining('ميزة Pro'), findsWidgets);
+    expect(find.textContaining('المتشائم'), findsNothing);
+
+    // زر القرض المقفل يفتح حوار الترقية لا الجدول.
+    await tester.dragUntilVisible(
+      find.text('جدول سداد القروض'),
+      find.byType(Scrollable).first,
+      const Offset(0, -400),
+      maxIteration: 200,
+    );
+    await tester.tap(find.text('جدول سداد القروض'));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('جدوى Pro'), findsOneWidget);
+    await tester.tap(find.text('لاحقاً'));
+    await tester.pump(const Duration(milliseconds: 400));
+
+    // أول تصدير PDF مجاني: المعاينة تفتح كما في Pro.
+    await tester.dragUntilVisible(
+      find.text('تصدير PDF'),
+      find.byType(Scrollable).first,
+      const Offset(0, -400),
+      maxIteration: 200,
+    );
+    await tester.tap(find.text('تصدير PDF'));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('تصدير ملخص PDF'), findsOneWidget);
+    await tester.tap(find.text('إغلاق'));
+    await tester.pump(const Duration(milliseconds: 400));
   });
 }

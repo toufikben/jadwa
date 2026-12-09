@@ -25,6 +25,7 @@ Future<void> showExportDialog(
   required String inputsHash,
   List<ScenarioView>? scenarios,
   List<SensitivityView>? sensitivity,
+  VoidCallback? onShared,
 }) {
   return showDialog<void>(
     context: context,
@@ -34,6 +35,7 @@ Future<void> showExportDialog(
       inputsHash: inputsHash,
       scenarios: scenarios,
       sensitivity: sensitivity,
+      onShared: onShared,
     ),
   );
 }
@@ -44,6 +46,7 @@ class _ExportDialog extends StatefulWidget {
   final String inputsHash;
   final List<ScenarioView>? scenarios;
   final List<SensitivityView>? sensitivity;
+  final VoidCallback? onShared;
 
   const _ExportDialog({
     required this.outputs,
@@ -51,6 +54,7 @@ class _ExportDialog extends StatefulWidget {
     required this.inputsHash,
     this.scenarios,
     this.sensitivity,
+    this.onShared,
   });
 
   @override
@@ -87,6 +91,7 @@ class _ExportDialogState extends State<_ExportDialog> {
     }
     if (!mounted) return;
     setState(() => _busy = false);
+    if (ok) widget.onShared?.call();
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(ok
             ? 'أُنشئ ملف PDF بنجاح.'

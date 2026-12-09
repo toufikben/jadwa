@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../data/entitlement.dart';
 import '../../data/presets.dart';
 import '../../data/project_store.dart';
 import '../../engine/models.dart';
+import '../pro_paywall.dart';
 import '../theme.dart';
 import 'inputs_screen.dart';
 import 'methodology_screen.dart';
@@ -10,8 +12,9 @@ import 'methodology_screen.dart';
 class _HomeData {
   final List<Preset> presets;
   final List<SavedProject> projects;
+  final bool isPro;
 
-  const _HomeData(this.presets, this.projects);
+  const _HomeData(this.presets, this.projects, {this.isPro = false});
 }
 
 class HomeScreen extends StatefulWidget {
@@ -28,6 +31,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   late Future<_HomeData> _future;
+  bool _isPro = false;
 
   bool get _injected => widget.presets != null;
 
@@ -35,6 +39,17 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _future = _load();
+    _trackPro(_future);
+  }
+
+  void _trackPro(Future<_HomeData> f) {
+    f.then((d) {
+      if (mounted && d.isPro != _isPro) {
+        setState(() {
+          _isPro = d.isPro;
+        });
+      }
+    });
   }
 
   Future<_HomeData> _load() async {
@@ -51,7 +66,8 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     final presets = await loadPresets();
     final projects = await ProjectStore.list();
-    return _HomeData(presets, projects);
+    final pro = await Entitlement.isPro();
+    return _HomeData(presets, projects, isPro: pro);
   }
 
   FinancialInputs? _entryInputs(SavedProject e) {
@@ -72,6 +88,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void _reload() {
     if (!mounted) return;
     final fresh = _load();
+    _trackPro(fresh);
     setState(() {
       _future = fresh;
     });
@@ -175,6 +192,20 @@ class _HomeScreenState extends State<HomeScreen> {
         title: const Text('جدوى',
             style: TextStyle(fontWeight: FontWeight.w800, fontSize: 22)),
         actions: [
+          if (_isPro)
+            const Padding(
+              padding: EdgeInsets.only(left: 4, right: 2),
+              child: Chip(
+                avatar: Icon(Icons.star, size: 16),
+                label: Text('Pro'),
+                visualDensity: VisualDensity.compact,
+              ),
+            )
+          else
+            TextButton(
+              onPressed: () => showProDialog(context),
+              child: const Text('رقِّ إلى Pro'),
+            ),
           IconButton(
             tooltip: 'المنهجية والحدود',
             onPressed: _openMethodology,
