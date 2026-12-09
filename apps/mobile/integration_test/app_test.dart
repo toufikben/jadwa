@@ -1,4 +1,5 @@
 ﻿import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -39,6 +40,14 @@ Future<void> shot(WidgetTester tester, String name) async {
   }
 }
 
+Future<void> backOnce(WidgetTester tester) async {
+  final b = find.byType(BackButton);
+  if (b.evaluate().isNotEmpty) {
+    await tester.tap(b.first);
+  }
+  await tester.pump(const Duration(milliseconds: 400));
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -69,14 +78,183 @@ void main() {
     expect(find.textContaining('1f866d80d96a'), findsOneWidget);
     await shot(tester, '03-results');
 
+    // السيناريوهات والحساسية فوق زر الأشهر — نرجع إليهما بسحب معاكس.
+    await tester.dragUntilVisible(
+      find.textContaining('تحليل الحساسية'),
+      find.byType(Scrollable).first,
+      const Offset(0, 400),
+    );
+    expect(find.textContaining('السيناريوهات'), findsWidgets);
+    expect(find.textContaining('المتشائم'), findsOneWidget);
+    expect(find.textContaining('المتفائل'), findsOneWidget);
+    await shot(tester, '05-sensitivity');
+
+    // نسخ الملخص — يظهر SnackBar تأكيداً (أو فشلاً صريحاً على منصات بلا حافظة).
+    await tester.dragUntilVisible(
+      find.text('نسخ ملخص النتائج (نص)'),
+      find.byType(Scrollable).first,
+      const Offset(0, -400),
+    );
+    await tester.tap(find.text('نسخ ملخص النتائج (نص)'));
+    var snackOk = false;
+    for (var i = 0; i < 40 && !snackOk; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      snackOk = find.textContaining('نُسخ الملخص').evaluate().isNotEmpty ||
+          find.textContaining('فشل النسخ').evaluate().isNotEmpty;
+    }
+    expect(snackOk, isTrue);
+
     await tester.dragUntilVisible(
       find.text('عرض كل الأشهر'),
       find.byType(Scrollable).first,
-      const Offset(0, -320),
+      const Offset(0, 400),
     );
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('عرض كل الأشهر'));
     await waitFor(tester, find.text('التدفق الشهري — مخبزة — البليدة'));
+    expect(find.byKey(const Key('cashChart')), findsOneWidget);
     await shot(tester, '04-monthly');
+
+    // الاستمرارية: الحفظ عند الحساب ← زر «متابعة آخر مشروع» في الرئيسية.
+    await backOnce(tester); // شهري ← نتائج
+    await backOnce(tester); // نتائج ← إدخال
+    await backOnce(tester); // إدخال ← رئيسية
+    await waitFor(tester, find.textContaining('متابعة آخر مشروع'));
+    await tester.tap(find.textContaining('متابعة آخر مشروع'));
+    await waitFor(tester, find.text('احسب النتائج'));
+    await tester.tap(find.text('احسب النتائج'));
+    await waitFor(tester, find.text('نتائج — مخبزة — البليدة'));
+    await tester.dragUntilVisible(
+      find.textContaining('1f866d80d96a'),
+      find.byType(Scrollable).first,
+      const Offset(0, -400),
+    );
+    expect(find.textContaining('1f866d80d96a'), findsOneWidget);
+  });
+
+  testWidgets('مشروع فارغ: تحذير رأس مال صفري بدل نتيجة صامتة', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    app.main();
+    await tester.pump();
+    await waitFor(tester, find.text('ابدأ من الصفر'));
+    await tester.tap(find.text('ابدأ من الصفر'));
+    await waitFor(tester, find.text('احسب النتائج'));
+    await tester.tap(find.text('احسب النتائج'));
+    await waitFor(tester, find.text('نتائج — مشروعي'));
+    await tester.dragUntilVisible(
+      find.textContaining('رأس المال الابتدائي صفر'),
+      find.byType(Scrollable).first,
+      const Offset(0, -400),
+    );
+    expect(find.textContaining('رأس المال الابتدائي صفر'), findsOneWidget);
+    await shot(tester, '06-blank');
+  });
+
+  testWidgets('قالبا مقهى ومطبعة: رحلة حساب كاملة لكل منهما', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    app.main();
+    await tester.pump();
+    await waitFor(tester, find.text('ابدأ من الصفر'));
+
+    await tester.tap(find.text('مقهى — وهران'));
+    await waitFor(tester, find.text('احسب النتائج'));
+    await tester.tap(find.text('احسب النتائج'));
+    await waitFor(tester, find.text('نتائج — مقهى — وهران'));
+    expect(find.textContaining('صافي القيمة الحالية (NPV)'), findsWidgets);
+    await shot(tester, '07-cafe-results');
+
+    await backOnce(tester);
+    await backOnce(tester);
+    await waitFor(tester, find.text('ابدأ من الصفر'));
+
+    await tester.tap(find.text('مطبعة — الجزائر'));
+    await waitFor(tester, find.text('احسب النتائج'));
+    await tester.tap(find.text('احسب النتائج'));
+    await waitFor(tester, find.text('نتائج — مطبعة — الجزائر'));
+    expect(find.textContaining('صافي القيمة الحالية (NPV)'), findsWidgets);
+    await shot(tester, '08-print-results');
+  });
+
+  testWidgets('شاشة المنهجية تُفتح من الرئيسية وتُغلق بالرجوع', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    app.main();
+    await tester.pump();
+    await waitFor(tester, find.text('ابدأ من الصفر'));
+    await tester.tap(find.byIcon(Icons.menu_book_outlined));
+    await waitFor(tester, find.text('المنهجية والحدود'));
+    await tester.dragUntilVisible(
+      find.text('الدقة والحتمية'),
+      find.byType(Scrollable).first,
+      const Offset(0, -400),
+    );
+    expect(find.text('الدقة والحتمية'), findsOneWidget);
+    await shot(tester, '09-methodology');
+    await backOnce(tester);
+    await waitFor(tester, find.text('ابدأ من الصفر'));
+  });
+
+  testWidgets('تحقق الإدخال: نص غير رقمي خطأٌ صريح لا صفر صامت', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    app.main();
+    await tester.pump();
+    await waitFor(tester, find.text('ابدأ من الصفر'));
+    await tester.tap(find.text('ابدأ من الصفر'));
+    await waitFor(tester, find.text('احسب النتائج'));
+
+    await tester.dragUntilVisible(
+      find.text('الإيراد والوحدات'),
+      find.byType(Scrollable).first,
+      const Offset(0, -300),
+    );
+    await tester.tap(find.text('الإيراد والوحدات'));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final priceField = find.widgetWithText(TextField, 'سعر الوحدة');
+    await tester.ensureVisible(priceField);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.enterText(priceField, 'abc');
+    await tester.tap(find.text('احسب النتائج'));
+    await waitFor(tester, find.textContaining('قيمة غير صالحة'));
+    expect(find.text('احسب النتائج'), findsOneWidget);
+
+    // التصحيح ثم حساب ناجح — لا تعطّل دائم.
+    await tester.enterText(priceField, '100');
+    await tester.tap(find.text('احسب النتائج'));
+    await waitFor(tester, find.text('نتائج — مشروعي'));
+  });
+
+  testWidgets('قاعدة HT+IBS بلا تسجيل TVA: خطأ قانوني صريح', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    app.main();
+    await tester.pump();
+    await waitFor(tester, find.text('ابدأ من الصفر'));
+    await tester.tap(find.text('ابدأ من الصفر'));
+    await waitFor(tester, find.text('احسب النتائج'));
+
+    await tester.dragUntilVisible(
+      find.text('الضرائب والاشتراكات'),
+      find.byType(Scrollable).first,
+      const Offset(0, -300),
+    );
+    await tester.tap(find.text('الضرائب والاشتراكات'));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    await tester.ensureVisible(find.text('IBS'));
+    await tester.tap(find.text('IBS'));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final ttcMenu = find.text('هل الأسعار المُدخلة تشمل TVA؟');
+    await tester.ensureVisible(ttcMenu);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(ttcMenu);
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text('لا — HT').last);
+    await tester.pump(const Duration(milliseconds: 300));
+
+    await tester.tap(find.text('احسب النتائج'));
+    await waitFor(tester, find.textContaining('بلا تسجيل TVA'));
+    expect(find.text('احسب النتائج'), findsOneWidget);
   });
 }

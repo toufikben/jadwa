@@ -7,6 +7,7 @@ import '../../engine/canonical.dart';
 import '../../engine/models.dart';
 import '../format.dart';
 import '../source_inputs.dart';
+import '../whatif.dart';
 import '../widgets.dart';
 import 'results_screen.dart';
 
@@ -36,6 +37,9 @@ class _InputsScreenState extends State<InputsScreen> {
 
   /// نصّ كل حقل عند التهيئة — لكشف ما عدّله المستخدم.
   final Map<String, String> _seeded = {};
+
+  /// تسمية كل حقل رقمي (تُسجَّل من `_num` أثناء البناء) — لرسائل الخطأ الدقيقة.
+  final Map<String, String> _labels = {};
 
   String _regime = 'ifu';
   String _amountsAre = 'TTC';
@@ -206,7 +210,36 @@ class _InputsScreenState extends State<InputsScreen> {
 
   Decimal _pct(String key) => _d(key).shift(-2);
 
+  /// تحقق صارم قبل القراءة: نص غير رقمي أو قيمة سالبة في حقل لا يقبلها
+  /// خطأٌ صريح للمستخدم — بدل تحويله صامتاً إلى صفر (خطر نزاهة صامت).
+  /// الاستثناء الوحيد المسموح بالسالب: «نمو شهري» (انكماش طلب مشروع).
+  void _validateTexts() {
+    String labelOf(String key) {
+      if (key.startsWith('season_')) {
+        final i = int.tryParse(key.substring('season_'.length));
+        return 'الموسمية (الشهر ${(i ?? 0) + 1})';
+      }
+      return _labels[key] ?? key;
+    }
+
+    for (final entry in _allControllers()) {
+      final key = entry.key;
+      if (key == 'unitLabel' || key == 'activityKind') continue;
+      final text = entry.value.text.trim();
+      if (text.isEmpty) continue; // فارغ = صفر (موثّق في التلميح أعلى الشاشة)
+      final parsed = tryParseNumber(text);
+      if (parsed == null) {
+        throw ArgumentError(
+            'قيمة غير صالحة في حقل «${labelOf(key)}»: «$text». اكتب رقماً فقط (مثال: 1250.50).');
+      }
+      if (parsed < Decimal.zero && key != 'growth') {
+        throw ArgumentError('حقل «${labelOf(key)}» لا يمكن أن يكون سالباً.');
+      }
+    }
+  }
+
   FinancialInputs _read() {
+    _validateTexts();
     var horizon = _i('horizon');
     if (horizon < 1) horizon = 1;
     if (horizon > 600) horizon = 600;
@@ -315,12 +348,24 @@ class _InputsScreenState extends State<InputsScreen> {
         await ProjectStore.save(widget.projectName, inputs);
       }
       if (!mounted) return;
+      // «ماذا لو» طبقة واجهة خالصة: فشلها لا يمنع عرض النتائج الأساسية.
+      List<ScenarioView>? scenarios;
+      List<SensitivityView>? sensitivity;
+      try {
+        scenarios = computeScenarios(inputs, outputs);
+        sensitivity = computeSensitivity(inputs, outputs.npv);
+      } catch (_) {
+        scenarios = null;
+        sensitivity = null;
+      }
       await Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => ResultsScreen(
           inputs: inputs,
           outputs: outputs,
           projectName: widget.projectName,
           inputsHash: hash,
+          scenarios: scenarios,
+          sensitivity: sensitivity,
         ),
       ));
     } on ArgumentError catch (e) {
@@ -338,6 +383,7 @@ class _InputsScreenState extends State<InputsScreen> {
 
   Widget _num(String key, String label,
       {String? suffix, String? hint, bool isInt = false}) {
+    _labels[key] = label;
     return Padding(
       padding: const EdgeInsets.only(top: 10),
       child: TextField(

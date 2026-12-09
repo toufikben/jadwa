@@ -1,9 +1,11 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 
 import '../../engine/calc.dart';
 import '../../engine/models.dart';
 import '../format.dart';
+import '../whatif.dart';
 import '../widgets.dart';
 import 'methodology_screen.dart';
 import 'monthly_table_screen.dart';
@@ -16,12 +18,18 @@ class ResultsScreen extends StatelessWidget {
   /// بصمة مستند المدخلات الأصلية — تطابق `inputs_hash` للمحرّك المرجعي.
   final String inputsHash;
 
+  /// تحليل «ماذا لو» محسوب في طبقة الإدخال (اختياري للتوافق مع الاختبارات).
+  final List<ScenarioView>? scenarios;
+  final List<SensitivityView>? sensitivity;
+
   const ResultsScreen({
     super.key,
     required this.inputs,
     required this.outputs,
     required this.projectName,
     required this.inputsHash,
+    this.scenarios,
+    this.sensitivity,
   });
 
   Color _npvColor(BuildContext context) {
@@ -245,6 +253,49 @@ class ResultsScreen extends StatelessWidget {
               moneyText(row.npv),
               small: true,
             ),
+          if (scenarios != null && scenarios!.isNotEmpty) ...[
+            const SizedBox(height: 18),
+            Text('السيناريوهات — ماذا لو تغيّرت الفرضيات؟',
+                style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: scheme.onSurfaceVariant)),
+            const SizedBox(height: 8),
+            for (final sc in scenarios!) ...[
+              _line(context, '${sc.labelAr} — ${_shiftText(sc)}',
+                  moneyText(sc.npv),
+                  small: true),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(_scenarioNote(sc),
+                    style: TextStyle(
+                        fontSize: 11.5, color: scheme.onSurfaceVariant)),
+              ),
+            ],
+          ],
+          if (sensitivity != null && sensitivity!.isNotEmpty) ...[
+            const SizedBox(height: 18),
+            Text(
+                'تحليل الحساسية — أثر ±${percentText(sensitivity!.first.deltaPct.shift(2))} على NPV',
+                style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: scheme.onSurfaceVariant)),
+            const SizedBox(height: 8),
+            for (final sr in sensitivity!) ...[
+              _line(context, sr.labelAr,
+                  '${moneyText(sr.impact)} (${percentText(sr.swingPct)})',
+                  small: true),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Text(
+                    'NPV عند −${percentText(sr.deltaPct.shift(2))}: ${moneyText(sr.npvLow)}'
+                    '  •  عند +${percentText(sr.deltaPct.shift(2))}: ${moneyText(sr.npvHigh)}',
+                    style: TextStyle(
+                        fontSize: 11.5, color: scheme.onSurfaceVariant)),
+              ),
+            ],
+          ],
           if (outputs.warnings.isNotEmpty) ...[
             const SizedBox(height: 18),
             Text('تحذيرات النموذج',
@@ -271,6 +322,15 @@ class ResultsScreen extends StatelessWidget {
               minimumSize: const Size.fromHeight(48),
             ),
           ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: () => _copySummary(context),
+            icon: const Icon(Icons.copy_all_outlined),
+            label: const Text('نسخ ملخص النتائج (نص)'),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+            ),
+          ),
           const SizedBox(height: 14),
           Text(
             'بصمة المدخلات: $shortHash…  •  المحرّك ${outputs.engineVersion}',
@@ -286,6 +346,100 @@ class ResultsScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  String _shiftText(ScenarioView sc) {
+    final parts = <String>[];
+    void add(String label, Decimal v) {
+      if (v != Decimal.zero) parts.add('$label ${percentText(v.shift(2))}');
+    }
+
+    add('طلب', sc.demandShift);
+    add('سعر', sc.priceShift);
+    add('تكلفة', sc.costShift);
+    return parts.isEmpty ? 'بدون إزاحة' : parts.join(' • ');
+  }
+
+  String _scenarioNote(ScenarioView sc) {
+    final parts = <String>[];
+    parts.add(sc.paybackMonth == null
+        ? 'لا استرداد داخل الأفق'
+        : 'استرداد في الشهر ${sc.paybackMonth}');
+    parts.add(sc.firstCashNegativeMonth == null
+        ? 'لا عجز نقدي'
+        : 'أول عجز نقدي في الشهر ${sc.firstCashNegativeMonth}');
+    parts.add(sc.dscrMin == null
+        ? 'لا خدمة دين'
+        : 'أدنى DSCR = ${numberText(sc.dscrMin!)}');
+    return parts.join(' • ');
+  }
+
+  /// ملخص نصي عربي كامل — يُنسخ كما هو إلى الحافظة (بلا شبكة، بلا أذونات).
+  String _summaryText() {
+    final o = outputs;
+    final lines = <String>[
+      'جدوى — ملخص تقدير المشروع',
+      'المشروع: $projectName',
+      'بصمة المدخلات: $inputsHash',
+      'المحرك: ${o.engineVersion} • العملة: ${o.currency} • الأفق: ${o.horizonMonths} شهراً',
+      '—',
+      'صافي القيمة الحالية (NPV): ${moneyText(o.npv)} (خصم ${percentText(o.discountRateAnnual.shift(2))})',
+      'معدل العائد الداخلي (IRR): ${o.irr == null ? (o.irrNote ?? 'لا يتقارب') : percentText(o.irr!.shift(2))}',
+      'فترة الاسترداد: ${o.paybackMonth == null ? 'لا تعود داخل الأفق' : '${o.paybackMonth} شهراً'}',
+      'نقطة التعادل: ${numberText(o.bepUnitsMonth)} وحدة/شهر (≈ ${moneyText(o.bepValueMonth)})',
+      'هامش الأمان: ${o.stress?.tolerancePct == null ? '—' : percentText(o.stress!.tolerancePct!)} (${_verdictLabel(o.stress?.verdict)})',
+      'هامش الربح الإجمالي: ${percentText(o.grossMarginPct)}',
+      'أدنى تغطية خدمة الدين (DSCR): ${o.dscrMin == null ? 'لا توجد أقساط دين' : numberText(o.dscrMin!)}',
+      'مدى التمويل (Runway): ${o.firstCashNegativeMonth == null ? 'لا يوجد عجز نقدي' : '${numberText(o.runwayMonths)} شهراً (أول شهر سالب: ${o.firstCashNegativeMonth})'}',
+      '—',
+      'رأس المال الابتدائي المطلوب: ${moneyText(o.initialCapex)} (منه رأس مال عامل ${moneyText(o.workingCapitalNeed)})',
+      'ذروة فجوة التمويل: ${moneyText(o.peakFundingGap)}',
+      if (o.ifuExitYear != null) 'الخروج من IFU إلى IBS: من السنة ${o.ifuExitYear}',
+      '—',
+      'NPV بثلاثة معدلات خصم:',
+      for (final row in o.npvByRate)
+        '  ${_scenarioLabel(row.key)} (${percentText(row.rate.shift(2))}): ${moneyText(row.npv)}',
+    ];
+    if (scenarios != null && scenarios!.isNotEmpty) {
+      lines.add('—');
+      lines.add('السيناريوهات:');
+      for (final sc in scenarios!) {
+        lines.add(
+            '  ${sc.labelAr}: NPV = ${moneyText(sc.npv)} — ${_scenarioNote(sc)}');
+      }
+    }
+    if (sensitivity != null && sensitivity!.isNotEmpty) {
+      lines.add('—');
+      lines.add(
+          'تحليل الحساسية (أثر ±${percentText(sensitivity!.first.deltaPct.shift(2))} على NPV):');
+      for (final sr in sensitivity!) {
+        lines.add(
+            '  ${sr.labelAr}: الأثر ${moneyText(sr.impact)} (${percentText(sr.swingPct)}) — NPV من ${moneyText(sr.npvLow)} إلى ${moneyText(sr.npvHigh)}');
+      }
+    }
+    if (o.warnings.isNotEmpty) {
+      lines.add('—');
+      lines.add('تحذيرات النموذج:');
+      for (final w in o.warnings) {
+        lines.add('  [${w.code}] ${w.messageAr}');
+      }
+    }
+    lines.add('—');
+    lines.add(
+        'هذه النتائج حساب حتمي لمدخلاتك، وليست نصيحة مالية أو ضريبية. راجع أرقامك مع محاسب قبل أي قرار.');
+    return lines.join('\n');
+  }
+
+  Future<void> _copySummary(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await Clipboard.setData(ClipboardData(text: _summaryText()));
+      messenger.showSnackBar(const SnackBar(
+          content: Text('نُسخ الملخص إلى الحافظة — يمكنك لصقه في أي مكان.')));
+    } catch (_) {
+      messenger.showSnackBar(
+          const SnackBar(content: Text('فشل النسخ على هذا الجهاز.')));
+    }
   }
 
   Widget _line(BuildContext context, String label, String value,
