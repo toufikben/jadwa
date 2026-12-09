@@ -111,7 +111,7 @@ class ProjectStore {
     final idx = items.indexWhere((e) => e.id == id);
     if (idx < 0) return;
     final old = items[idx];
-    items.removeWhere((e) => e.name == newName);
+    items.removeWhere((e) => e.id == id || e.name == newName);
     items.insert(
         0,
         SavedProject(

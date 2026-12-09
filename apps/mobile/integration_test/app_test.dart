@@ -206,6 +206,12 @@ void main() {
     await backOnce(tester);
     await waitFor(tester, find.text('ابدأ من الصفر'));
 
+    await tester.dragUntilVisible(
+      find.text('مطبعة — الجزائر'),
+      find.byType(Scrollable).first,
+      const Offset(0, -300),
+      maxIteration: 50,
+    );
     await tester.tap(find.text('مطبعة — الجزائر'));
     await waitFor(tester, find.text('احسب النتائج'));
     await tester.tap(find.text('احسب النتائج'));
