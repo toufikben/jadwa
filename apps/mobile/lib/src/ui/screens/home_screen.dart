@@ -28,9 +28,15 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  late final Future<_HomeData> _future = _load();
+  late Future<_HomeData> _future;
 
   bool get _injected => widget.presets != null;
+
+  @override
+  void initState() {
+    super.initState();
+    _future = _load();
+  }
 
   Future<_HomeData> _load() async {
     if (widget.presets != null) {
@@ -43,14 +49,20 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _openInputs(FinancialInputs inputs, String name,
       {Map<String, dynamic>? sourceInputs}) {
-    Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => InputsScreen(
-        initial: inputs,
-        projectName: name,
-        persist: !_injected,
-        sourceInputs: sourceInputs,
-      ),
-    ));
+    Navigator.of(context)
+        .push(MaterialPageRoute(
+          builder: (_) => InputsScreen(
+            initial: inputs,
+            projectName: name,
+            persist: !_injected,
+            sourceInputs: sourceInputs,
+          ),
+        ))
+        // الحفظ يحدث عند الحساب داخل شاشة الإدخال — عند الرجوع أعد التحميل
+        // ليظهر زر «متابعة آخر مشروع» فوراً (وإلا بقيت البيانات القديمة).
+        .then((_) {
+      if (mounted) setState(() => _future = _load());
+    });
   }
 
   void _openMethodology() {

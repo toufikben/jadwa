@@ -1,6 +1,5 @@
 ﻿import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:jadwa/main.dart' as app;
@@ -35,8 +34,16 @@ Future<void> shot(WidgetTester tester, String name) async {
     await tester.pumpAndSettle();
     await binding.takeScreenshot(name);
   } catch (e) {
-    // لا نفشل الرحلة بسبب لقطة — لكن نطبع السبب في سجل CI.
-    debugPrint('shot($name) failed: $e');
+    // السطح قد يكون تَراجع في نهاية اختبار سابق (tearDown المدمج) —
+    // أعد التحويل والالتقاط مرة واحدة قبل الاستسلام.
+    try {
+      await binding.convertFlutterSurfaceToImage();
+      await tester.pumpAndSettle();
+      await binding.takeScreenshot(name);
+    } catch (e2) {
+      // لا نفشل الرحلة بسبب لقطة — لكن نطبع السبب في سجل CI.
+      debugPrint('shot($name) failed: $e2 (first: $e)');
+    }
   }
 }
 
@@ -215,10 +222,24 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.enterText(priceField, 'abc');
     await tester.tap(find.text('احسب النتائج'));
-    await waitFor(tester, find.textContaining('قيمة غير صالحة'));
+    await tester.pump(const Duration(milliseconds: 800));
+    if (find.textContaining('قيمة غير صالحة').evaluate().isNotEmpty) {
+      // ويب: الحروف قُبلت في الحقل فظهر الخطأ الصريح — المسار مُتحقق.
+    } else if (find.text('نتائج — مشروعي').evaluate().isNotEmpty) {
+      // محاكي: لوحة الأرقام ترفض الحروف فحُسب الفراغ صفراً — ارجع وجرّب
+      // مسار القيمة السالبة (يمرّ من نفس بوابة التحقق).
+      await backOnce(tester);
+      await tester.enterText(priceField, '-5');
+      await tester.tap(find.text('احسب النتائج'));
+      await waitFor(tester, find.textContaining('لا يمكن أن يكون سالباً'));
+    } else {
+      fail('لا رسالة خطأ ولا نتائج بعد إدخال غير رقمي في حقل السعر');
+    }
     expect(find.text('احسب النتائج'), findsOneWidget);
 
-    // التصحيح ثم حساب ناجح — لا تعطّل دائم.
+    // دع SnackBar يختفي كي لا يغطي زر الحساب، ثم صحّح واحسب بنجاح.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.enterText(priceField, '100');
     await tester.tap(find.text('احسب النتائج'));
     await waitFor(tester, find.text('نتائج — مشروعي'));
