@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import '../../engine/calc.dart';
 import '../../engine/models.dart';
 import '../format.dart';
+import '../export_pdf.dart';
 import '../whatif.dart';
 import '../widgets.dart';
 import 'loan_schedule_screen.dart';
@@ -411,6 +412,22 @@ class ResultsScreen extends StatelessWidget {
             onPressed: () => _copySummary(context),
             icon: const Icon(Icons.copy_all_outlined),
             label: const Text('نسخ ملخص النتائج (نص)'),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+            ),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: () => showExportDialog(
+              context,
+              outputs: outputs,
+              projectName: projectName,
+              inputsHash: inputsHash,
+              scenarios: scenarios,
+              sensitivity: sensitivity,
+            ),
+            icon: const Icon(Icons.picture_as_pdf_outlined),
+            label: const Text('تصدير PDF'),
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(48),
             ),

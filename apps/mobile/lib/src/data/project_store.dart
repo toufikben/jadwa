@@ -1,4 +1,4 @@
-import 'dart:convert';
+﻿import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -49,12 +49,12 @@ class ProjectStore {
         out.sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
         return out;
       } catch (_) {
-        return const [];
+        return <SavedProject>[];
       }
     }
     // ترحيل: نسخة قديمة أحادية → قائمة بعنصر واحد.
     final legacy = prefs.getString(_kLegacyInputs);
-    if (legacy == null) return const [];
+    if (legacy == null) return <SavedProject>[];
     try {
       final doc = jsonDecode(legacy) as Map<String, dynamic>;
       final name = prefs.getString(_kName) ?? 'مشروعي';
@@ -63,7 +63,7 @@ class ProjectStore {
       await _saveIndex(prefs, [entry]);
       return [entry];
     } catch (_) {
-      return const [];
+      return <SavedProject>[];
     }
   }
 

@@ -11,6 +11,8 @@ dependencies:
   decimal: ^3.2.7
   rational: ^2.3.0
   shared_preferences: ^2.3.2
+  pdf: ^3.11.3
+  printing: ^5.14.2
   flutter:
     sdk: flutter
   flutter_localizations:

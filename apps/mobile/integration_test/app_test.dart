@@ -122,6 +122,22 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
     await tester.pump(const Duration(milliseconds: 500));
 
+    // تصدير PDF: فتح المعاينة وإغلاقها (لا نستدعي الطباعة في الاختبار).
+    await tester.dragUntilVisible(
+      find.text('تصدير PDF'),
+      find.byType(Scrollable).first,
+      const Offset(0, -400),
+      maxIteration: 200,
+    );
+    await tester.tap(find.text('تصدير PDF'));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('تصدير ملخص PDF'), findsOneWidget);
+    await shot(tester, '16-export-preview');
+    await tester.tap(find.text('إغلاق'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+
     await tester.dragUntilVisible(
       find.text('عرض كل الأشهر'),
       find.byType(Scrollable).first,
