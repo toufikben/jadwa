@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'src/data/billing.dart';
 import 'src/ui/screens/home_screen.dart';
 import 'src/ui/theme.dart';
 
 void main() {
+  ProBilling.listen();
   runApp(const JadwaApp());
 }
 
