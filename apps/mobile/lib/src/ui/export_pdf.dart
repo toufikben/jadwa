@@ -13,10 +13,10 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart' show Printing;
 
-import '../../engine/calc.dart';
-import '../format.dart';
-import '../theme.dart';
-import '../whatif.dart';
+import '../engine/calc.dart';
+import 'format.dart';
+import 'theme.dart';
+import 'whatif.dart';
 
 Future<void> showExportDialog(
   BuildContext context, {
@@ -68,7 +68,7 @@ class _ExportDialogState extends State<_ExportDialog> {
       final boundary = _boundaryKey.currentContext!.findRenderObject()
           as RenderRepaintBoundary;
       final image = await boundary.toImage(pixelRatio: 3.0);
-      final data = await image.toByteData(format: ui.ImageFormat.png);
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
       if (data != null) {
         final doc = pw.Document(title: 'Jadwa — ${widget.projectName}');
         doc.addPage(pw.Page(
