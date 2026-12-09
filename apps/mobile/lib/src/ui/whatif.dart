@@ -12,9 +12,9 @@ library;
 
 import 'package:decimal/decimal.dart';
 
-import '../../engine/calc.dart';
-import '../../engine/models.dart';
-import '../../engine/money.dart';
+import '../engine/calc.dart';
+import '../engine/models.dart';
+import '../engine/money.dart';
 
 class ScenarioView {
   final String key; // pessimistic | base | optimistic
