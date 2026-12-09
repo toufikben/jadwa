@@ -10,15 +10,24 @@
 | Job | ماذا يفعل |
 | --- | --- |
 | `build-apk` | `flutter analyze` + `flutter test` + `flutter build apk --release` + رفع الـ APK |
-| `emulator-test` | تشغيل رحلة كاملة على محاكي Android API 34 + لقطة شاشة |
+| `emulator-test` | تشغيل رحلة كاملة على محاكي Android API 34 + 4 لقطات من داخل الرحلة |
 | `web-chrome` | رحلة كاملة على Chrome عبر DevTools Protocol + بناء web + لقطة headless |
 
 ملاحظة عملية على سكربت المحاكي: كل سطر في `script:` يُنفَّذ في صدفة
 مستقلة — **لا تتشارك المتغيرات بين الأسطر**. أي أمر يحتاج متغيراً من سطر آخر
 يجب دمجه بسطر واحد بـ `&&`. ولهذا السبب يُمرَّر مسار `adb` كاملاً في كل سطر.
 
-آخر حالة موثقة (2026-12-08): `build-apk` ✅، `web-chrome` ✅ (رحلة Chrome + لقطة)،
-`emulator-test` ✅ (الرحلة الكاملة تمر على المحاكي).
+**اللقطات على المحاكي:** تُلتقط من داخل الرحلة عبر `takeScreenshot` في
+`integration_test/app_test.dart`، ويحفظها السائق في `screenshots/` ثم تُرفع
+كـ artifact `emulator-evidence`. شرط Android: استدعاء
+`convertFlutterSurfaceToImage()` أولاً، وإلا يفشل `takeScreenshot` برسالة
+`Bad state: Call convertFlutterSurfaceToImage() before taking a screenshot`.
+لا تُستخدم `adb exec-out screencap` هنا: بعد انتهاء `flutter drive` يُغلق
+التطبيق فتُظهر اللقطة شاشة launcher بدل الواجهة.
+
+آخر حالة موثقة (2026-12-08، run `48181059097`): `build-apk` ✅، `web-chrome` ✅
+(رحلة Chrome + لقطة headless)، `emulator-test` ✅ (الرحلة الكاملة + 4 لقطات
+داخل الرحلة — إحداها تُظهر `442,487.51 دج` وبصمة `1f866d80d96a`).
 
 تشغيل يدوي:
 
