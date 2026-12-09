@@ -6,6 +6,22 @@ name: Jadwa Promo Videos
 
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: 'فيديو واحد فقط (أو all للكل)'
+        type: choice
+        default: all
+        options:
+          - all
+          - tour
+          - sensitivity
+          - template
+          - story-bakery
+          - warnings
+          - loan-pdf
+          - price-test
+          - offline
+          - compare
 
 jobs:
   promo:
@@ -33,7 +49,7 @@ jobs:
           ls -la ops/promo/fonts/
 
       - name: Build promo videos from evidence screenshots
-        run: python3 ops/promo/make_videos.py
+        run: python3 ops/promo/make_videos.py "${{ inputs.only }}"
 
       - name: Upload videos
         uses: actions/upload-artifact@v4
