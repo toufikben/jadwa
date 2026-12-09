@@ -63,9 +63,8 @@ class ProBilling {
       }
       if (pd == null) return false;
       final param = PurchaseParam(productDetails: pd);
-      return productId == lifetimeId
-          ? _iap.buyNonConsumable(purchaseParam: param)
-          : _iap.buySubscription(purchaseParam: param);
+      // في in_app_purchase 3.x كل الشراءات (اشتراكات أيضاً) تمر عبر buyNonConsumable.
+      return _iap.buyNonConsumable(purchaseParam: param);
     } catch (_) {
       return false;
     }
