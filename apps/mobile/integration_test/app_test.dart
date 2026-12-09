@@ -235,6 +235,15 @@ void main() {
     await tester.ensureVisible(priceField);
     await tester.pump(const Duration(milliseconds: 300));
 
+    // مساعدة الحقل: أيقونة الشرح تفتح حواراً بلغة بسيطة مع مثال.
+    await tester.tap(find.descendant(
+        of: priceField, matching: find.byIcon(Icons.help_outline)));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.textContaining('يجب أن يفوق التكلفة المتغيرة'), findsOneWidget);
+    await tester.tap(find.text('فهمت'));
+    await tester.pump(const Duration(milliseconds: 400));
+
     if (kIsWeb) {
       // الويب: الحروف تُقبل في الحقل فيظهر الرفض الصريح باسم الحقل.
       await tester.enterText(priceField, 'abc');
