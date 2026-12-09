@@ -7,6 +7,7 @@ import 'package:jadwa/main.dart';
 import 'package:jadwa/src/data/presets.dart';
 import 'package:jadwa/src/engine/models.dart';
 import 'package:jadwa/src/ui/screens/home_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// يبني القوالب من ملفات الذهبي مباشرة (لا أصول ولا تخزين) —
 /// نفس المدخلات التي يستعملها اختبار التطابق، فالنتيجة المتوقعة معلومة.
@@ -44,6 +45,7 @@ Future<void> frames(WidgetTester tester, {int count = 15}) async {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  SharedPreferences.setMockInitialValues({});
 
   testWidgets('التطبيق يقلع ويعرض القوالب الثلاثة', (tester) async {
     await pumpApp(tester);

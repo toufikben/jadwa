@@ -7,20 +7,37 @@ class Entitlement {
   static const String _kPro = 'jadwa.pro.v1';
   static const String _kFreePdfUsed = 'jadwa.free_pdf_used.v1';
 
-  static Future<bool> isPro() async =>
-      (await SharedPreferences.getInstance()).getBool(_kPro) ?? false;
+  /// أي فشل تخزين (اختبارات بلا mock، وضع خاص...) ⇒ وضع مجاني آمن.
+  static Future<bool> isPro() async {
+    try {
+      return (await SharedPreferences.getInstance()).getBool(_kPro) ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
 
-  static Future<void> setPro(bool value) async =>
-      (await SharedPreferences.getInstance()).setBool(_kPro, value);
+  static Future<void> setPro(bool value) async {
+    try {
+      await (await SharedPreferences.getInstance()).setBool(_kPro, value);
+    } catch (_) {}
+  }
 
   /// تصدير PDF المجاني الأول متاح مرة واحدة قبل الاشتراك.
   static Future<bool> freePdfAvailable() async {
-    final used =
-        (await SharedPreferences.getInstance()).getBool(_kFreePdfUsed) ??
-            false;
-    return !used;
+    try {
+      final used =
+          (await SharedPreferences.getInstance()).getBool(_kFreePdfUsed) ??
+              false;
+      return !used;
+    } catch (_) {
+      return true;
+    }
   }
 
-  static Future<void> consumeFreePdf() async =>
-      (await SharedPreferences.getInstance()).setBool(_kFreePdfUsed, true);
+  static Future<void> consumeFreePdf() async {
+    try {
+      await (await SharedPreferences.getInstance())
+          .setBool(_kFreePdfUsed, true);
+    } catch (_) {}
+  }
 }
