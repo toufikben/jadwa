@@ -212,6 +212,8 @@ void main() {
       const Offset(0, -300),
       maxIteration: 50,
     );
+    await tester.ensureVisible(find.text('مطبعة — الجزائر'));
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.text('مطبعة — الجزائر'));
     await waitFor(tester, find.text('احسب النتائج'));
     await tester.tap(find.text('احسب النتائج'));
