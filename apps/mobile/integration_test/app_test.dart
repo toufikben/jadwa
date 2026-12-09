@@ -304,4 +304,28 @@ void main() {
     // تصريف SnackBar قبل نهاية الاختبار (يمنع تسرب مؤقّتات على الويب).
     await tester.pump(const Duration(seconds: 5));
   });
+
+  testWidgets('جدول سداد القروض: أصل وفائدة من قالب المخبزة', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    app.main();
+    await tester.pump();
+    await waitFor(tester, find.text('ابدأ من الصفر'));
+    await tester.tap(find.text('مخبزة — البليدة'));
+    await waitFor(tester, find.text('احسب النتائج'));
+    await tester.tap(find.text('احسب النتائج'));
+    await waitFor(tester, find.text('نتائج — مخبزة — البليدة'));
+    await tester.dragUntilVisible(
+      find.text('جدول سداد القروض'),
+      find.byType(Scrollable).first,
+      const Offset(0, -400),
+      maxIteration: 200,
+    );
+    await tester.tap(find.text('جدول سداد القروض'));
+    await waitFor(tester, find.textContaining('جدول سداد القروض — مخبزة — البليدة'));
+    expect(find.text('مجموع القسط'), findsOneWidget);
+    expect(find.textContaining('مجموع فوائد القرض البنكي'), findsOneWidget);
+    await shot(tester, '15-loan-schedule');
+    await backOnce(tester);
+    await waitFor(tester, find.text('نتائج — مخبزة — البليدة'));
+  });
 }

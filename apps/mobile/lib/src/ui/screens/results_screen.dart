@@ -7,6 +7,7 @@ import '../../engine/models.dart';
 import '../format.dart';
 import '../whatif.dart';
 import '../widgets.dart';
+import 'loan_schedule_screen.dart';
 import 'methodology_screen.dart';
 import 'monthly_table_screen.dart';
 
@@ -322,6 +323,23 @@ class ResultsScreen extends StatelessWidget {
               minimumSize: const Size.fromHeight(48),
             ),
           ),
+          if (inputs.financing.loanPrincipal > Decimal.zero ||
+              inputs.financing.softLoanPrincipal > Decimal.zero) ...[
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                builder: (_) => LoanScheduleScreen(
+                  inputs: inputs,
+                  projectName: projectName,
+                ),
+              )),
+              icon: const Icon(Icons.account_balance_outlined),
+              label: const Text('جدول سداد القروض'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+              ),
+            ),
+          ],
           const SizedBox(height: 10),
           OutlinedButton.icon(
             onPressed: () => _copySummary(context),
