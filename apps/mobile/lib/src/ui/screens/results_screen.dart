@@ -99,6 +99,12 @@ class ResultsScreen extends StatelessWidget {
     final shortHash = inputsHash.length >= 12
         ? inputsHash.substring(0, 12)
         : inputsHash;
+    final verdict = verdictFor(outputs);
+    final sensMax = (sensitivity == null || sensitivity!.isEmpty)
+        ? Decimal.zero
+        : sensitivity!
+            .map((s) => s.impact)
+            .reduce((a, b) => a > b ? a : b);
 
     return Scaffold(
       appBar: AppBar(
@@ -116,6 +122,8 @@ class ResultsScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: [
+          _verdictBanner(context, verdict.label, verdict.severity),
+          const SizedBox(height: 14),
           LayoutBuilder(builder: (context, constraints) {
             final w = (constraints.maxWidth - 10) / 2;
             return Wrap(
@@ -263,14 +271,50 @@ class ResultsScreen extends StatelessWidget {
                     color: scheme.onSurfaceVariant)),
             const SizedBox(height: 8),
             for (final sc in scenarios!) ...[
-              _line(context, '${sc.labelAr} — ${_shiftText(sc)}',
-                  moneyText(sc.npv),
-                  small: true),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Text(_scenarioNote(sc),
-                    style: TextStyle(
-                        fontSize: 11.5, color: scheme.onSurfaceVariant)),
+              Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: scheme.surface,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                      color: _scenarioColor(context, sc.key)
+                          .withValues(alpha: 0.45)),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 4,
+                      height: 46,
+                      decoration: BoxDecoration(
+                        color: _scenarioColor(context, sc.key),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('${sc.labelAr} — ${_shiftText(sc)}',
+                              style: const TextStyle(
+                                  fontSize: 13.5, fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 3),
+                          Text(_scenarioNote(sc),
+                              style: TextStyle(
+                                  fontSize: 11.5,
+                                  color: scheme.onSurfaceVariant)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(moneyText(sc.npv),
+                        style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                            color: _scenarioColor(context, sc.key))),
+                  ],
+                ),
               ),
             ],
           ],
@@ -287,6 +331,28 @@ class ResultsScreen extends StatelessWidget {
               _line(context, sr.labelAr,
                   '${moneyText(sr.impact)} (${percentText(sr.swingPct)})',
                   small: true),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: Container(
+                    height: 8,
+                    width: double.infinity,
+                    color: scheme.surfaceContainerHighest,
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: FractionallySizedBox(
+                        widthFactor: sensMax == Decimal.zero
+                            ? 0.0
+                            : (sr.impact.toDouble() / sensMax.toDouble())
+                                .clamp(0.0, 1.0)
+                                .toDouble(),
+                        child: Container(color: scheme.primary),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
               Padding(
                 padding: const EdgeInsets.only(bottom: 6),
                 child: Text(
@@ -364,6 +430,85 @@ class ResultsScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Color _severityVerdictColor(BuildContext context, String severity) {
+    final scheme = Theme.of(context).colorScheme;
+    switch (severity) {
+      case 'good':
+        return const Color(0xFF0E7C6B);
+      case 'warn':
+        return const Color(0xFFB26A00);
+      default:
+        return scheme.error;
+    }
+  }
+
+  Widget _verdictBanner(BuildContext context, String label, String severity) {
+    final scheme = Theme.of(context).colorScheme;
+    final color = _severityVerdictColor(context, severity);
+    final icon = switch (severity) {
+      'good' => Icons.check_circle_outline,
+      'warn' => Icons.warning_amber_outlined,
+      _ => Icons.error_outline,
+    };
+    final o = outputs;
+    final reasons = <String>[
+      o.npv >= Decimal.zero
+          ? 'NPV موجب (${moneyText(o.npv)})'
+          : 'NPV سالب (${moneyText(o.npv)})',
+      o.paybackMonth == null
+          ? 'لا استرداد داخل الأفق'
+          : 'يعود رأس المال في الشهر ${o.paybackMonth}',
+      o.firstCashNegativeMonth == null
+          ? 'لا عجز نقدي في الأفق'
+          : 'أول عجز نقدي في الشهر ${o.firstCashNegativeMonth}',
+      o.dscrMin == null ? 'لا أقساط دين' : 'أدنى DSCR = ${numberText(o.dscrMin!)}',
+    ];
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, size: 22, color: color),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(label,
+                    style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: color)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(reasons.join(' • '),
+              style: TextStyle(
+                  fontSize: 12.5,
+                  height: 1.55,
+                  color: scheme.onSurfaceVariant)),
+        ],
+      ),
+    );
+  }
+
+  Color _scenarioColor(BuildContext context, String key) {
+    final scheme = Theme.of(context).colorScheme;
+    switch (key) {
+      case 'pessimistic':
+        return scheme.error;
+      case 'optimistic':
+        return const Color(0xFF0E7C6B);
+      default:
+        return scheme.primary;
+    }
   }
 
   String _shiftText(ScenarioView sc) {

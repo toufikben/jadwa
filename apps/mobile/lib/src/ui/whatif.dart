@@ -166,6 +166,21 @@ FinancialInputs shiftedInputs(
 
 Decimal _abs(Decimal v) => v < Decimal.zero ? -v : v;
 
+/// حكم لفظي حتمي من المخرجات فقط (لا «احتمال» مختلق):
+/// severity ∈ good | warn | bad.
+({String label, String severity}) verdictFor(FinancialOutputs o) {
+  if (o.npv < Decimal.zero) {
+    return (label: 'غير مجدٍ حسب أرقامك الحالية', severity: 'bad');
+  }
+  if (o.firstCashNegativeMonth != null) {
+    return (label: 'مجدٍ لكنه يمرّ بعجز نقدي', severity: 'warn');
+  }
+  if (o.dscrMin != null && o.dscrMin! < Decimal.one) {
+    return (label: 'مجدٍ لكن خدمة الدين ضاغطة', severity: 'warn');
+  }
+  return (label: 'مجدٍ حسب أرقامك', severity: 'good');
+}
+
 ScenarioView _scenarioRow(
   String key,
   String labelAr,

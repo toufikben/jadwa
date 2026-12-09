@@ -35,6 +35,10 @@ class MonthlyTableScreen extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
                 child: _CashChartCard(outputs: outputs),
               ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+                child: _AnnualSummary(outputs: outputs),
+              ),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: DataTable(
@@ -82,6 +86,81 @@ class MonthlyTableScreen extends StatelessWidget {
       text,
       textDirection: TextDirection.ltr,
       style: const TextStyle(fontSize: 12),
+    );
+  }
+}
+
+/// ملخص سنوي مدمج فوق الجدول الشهري — تجميع متواضع لكتل 12 شهراً
+/// من صفوف المحرك نفسها (لا حساب جديد).
+class _AnnualSummary extends StatelessWidget {
+  final FinancialOutputs outputs;
+
+  const _AnnualSummary({required this.outputs});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final years = <int, ({Decimal rev, Decimal ebitda, Decimal tax, Decimal net})>{};
+    for (final r in outputs.monthly) {
+      final y = (r.month - 1) ~/ 12;
+      final cur = years[y] ??
+          (rev: Decimal.zero, ebitda: Decimal.zero, tax: Decimal.zero, net: Decimal.zero);
+      years[y] = (
+        rev: cur.rev + r.revenue,
+        ebitda: cur.ebitda + r.ebitda,
+        tax: cur.tax + r.tax,
+        net: cur.net + r.netCashFlow,
+      );
+    }
+    if (years.isEmpty) return const SizedBox.shrink();
+    Widget num(Decimal v) => Text(fmtThousands(v, fractionDigits: 2),
+        textDirection: TextDirection.ltr,
+        style: const TextStyle(fontSize: 12));
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.6)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('ملخص سنوي',
+              style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: scheme.onSurfaceVariant)),
+          const SizedBox(height: 8),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: DataTable(
+              headingRowColor:
+                  WidgetStatePropertyAll(scheme.surfaceContainerHighest),
+              columnSpacing: 16,
+              horizontalMargin: 8,
+              columns: const [
+                DataColumn(label: Text('السنة')),
+                DataColumn(label: Text('الإيراد'), numeric: true),
+                DataColumn(label: Text('EBITDA'), numeric: true),
+                DataColumn(label: Text('الضريبة'), numeric: true),
+                DataColumn(label: Text('صافي النقد'), numeric: true),
+              ],
+              rows: [
+                for (final e in years.entries)
+                  DataRow(cells: [
+                    DataCell(Text('السنة ${e.key + 1}')),
+                    DataCell(num(e.value.rev)),
+                    DataCell(num(e.value.ebitda)),
+                    DataCell(num(e.value.tax)),
+                    DataCell(num(e.value.net)),
+                  ]),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

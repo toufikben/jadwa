@@ -131,6 +131,7 @@ void main() {
     await tester.tap(find.text('عرض كل الأشهر'));
     await waitFor(tester, find.text('التدفق الشهري — مخبزة — البليدة'));
     expect(find.byKey(const Key('cashChart')), findsOneWidget);
+    expect(find.text('ملخص سنوي'), findsOneWidget);
     await shot(tester, '04-monthly');
 
     // الاستمرارية: الحفظ عند الحساب ← زر «متابعة آخر مشروع» في الرئيسية.

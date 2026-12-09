@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../engine/amortize.dart';
 import '../../engine/models.dart';
+import '../../engine/money.dart';
 import '../format.dart';
 
 /// جدول إطفاء القروض (بنكي + ميسّر) — أصل وفائدة وقسط ورصيد لكل شهر.
