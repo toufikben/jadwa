@@ -85,15 +85,21 @@ void main() {
     expect(find.textContaining('1f866d80d96a'), findsOneWidget);
     await shot(tester, '03-results');
 
-    // السيناريوهات والحساسية فوق زر الأشهر — نرجع إليهما بسحب معاكس.
+    // السيناريوهات فوق زر الأشهر — نرجع إليها بسحب معاكس، ونبدأ بعنوانها
+    // (القائمة لا تبني إلا المرئي، فلا يكفي الوصول لعنوان الحساسية وحده).
     await tester.dragUntilVisible(
-      find.textContaining('تحليل الحساسية'),
+      find.textContaining('السيناريوهات'),
       find.byType(Scrollable).first,
       const Offset(0, 400),
     );
     expect(find.textContaining('السيناريوهات'), findsWidgets);
     expect(find.textContaining('المتشائم'), findsOneWidget);
     expect(find.textContaining('المتفائل'), findsOneWidget);
+    await tester.dragUntilVisible(
+      find.textContaining('تحليل الحساسية'),
+      find.byType(Scrollable).first,
+      const Offset(0, -300),
+    );
     await shot(tester, '05-sensitivity');
 
     // نسخ الملخص — يظهر SnackBar تأكيداً (أو فشلاً صريحاً على منصات بلا حافظة).
@@ -110,6 +116,9 @@ void main() {
           find.textContaining('فشل النسخ').evaluate().isNotEmpty;
     }
     expect(snackOk, isTrue);
+    // تصريف: دع Clipboard وSnackBar يستقران قبل أي خطوة تالية (ويب خصوصاً).
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pump(const Duration(milliseconds: 500));
 
     await tester.dragUntilVisible(
       find.text('عرض كل الأشهر'),
@@ -137,6 +146,7 @@ void main() {
       const Offset(0, -400),
     );
     expect(find.textContaining('1f866d80d96a'), findsOneWidget);
+    await tester.pumpAndSettle();
   });
 
   testWidgets('مشروع فارغ: تحذير رأس مال صفري بدل نتيجة صامتة', (tester) async {
@@ -227,11 +237,11 @@ void main() {
       // ويب: الحروف قُبلت في الحقل فظهر الخطأ الصريح — المسار مُتحقق.
     } else if (find.text('نتائج — مشروعي').evaluate().isNotEmpty) {
       // محاكي: لوحة الأرقام ترفض الحروف فحُسب الفراغ صفراً — ارجع وجرّب
-      // مسار القيمة السالبة (يمرّ من نفس بوابة التحقق).
+      // إدخالاً غير رقمي تقبله اللوحة حتماً: نقطة عشرية يتيمة.
       await backOnce(tester);
-      await tester.enterText(priceField, '-5');
+      await tester.enterText(priceField, '.');
       await tester.tap(find.text('احسب النتائج'));
-      await waitFor(tester, find.textContaining('لا يمكن أن يكون سالباً'));
+      await waitFor(tester, find.textContaining('قيمة غير صالحة'));
     } else {
       fail('لا رسالة خطأ ولا نتائج بعد إدخال غير رقمي في حقل السعر');
     }
@@ -277,5 +287,7 @@ void main() {
     await tester.tap(find.text('احسب النتائج'));
     await waitFor(tester, find.textContaining('بلا تسجيل TVA'));
     expect(find.text('احسب النتائج'), findsOneWidget);
+    // تصريف SnackBar قبل نهاية الاختبار (يمنع تسرب مؤقّتات على الويب).
+    await tester.pump(const Duration(seconds: 5));
   });
 }

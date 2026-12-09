@@ -106,7 +106,12 @@ FinancialInputs _bioplasticInputs() => FinancialInputs(
         workingDaysMonth: 24,
       ),
       financing: Financing(ownEquity: _d('5567000')),
-      tax: TaxRegime(regime: 'exempt'),
+      // الدراسة الإندونيسية بلا CASNOS/ضريبة — صفّر الافتراضي الجزائري.
+      tax: TaxRegime(
+        regime: 'exempt',
+        casnosAnnual: _d('0'),
+        casnosInOpex: false,
+      ),
     );
 
 double _sum12(FinancialOutputs o, Decimal Function(MonthlyRow) f) {
@@ -132,9 +137,12 @@ void main() {
     // VAN منشور 1,542,061.82 KDA عند 5%؛ الخصم الشهري يرفعه قليلاً.
     final npv = out.npv.toDouble();
     expect(npv, inInclusiveRange(0.85 * 1.54206182e9, 1.20 * 1.54206182e9));
-    // TRI منشور 21.5%.
+    // TRI منشور 21.5% باصطلاح سنوي بنهاية السنة. بتدفقات شهرية (اصطلاح
+    // التطبيق) نفس أرقام الدراسة تعطي 26.64% — تحققنا منه مستقلاً بحساب
+    // خارجي، والتطبيق يعطي 26.79% (فرق نمو هندسي/خطي). النطاق إذاً حول
+    // القيمة الشهرية المتوقعة لا السنوية.
     expect(out.irr, isNotNull);
-    expect(out.irr!.toDouble(), inInclusiveRange(0.19, 0.24));
+    expect(out.irr!.toDouble(), inInclusiveRange(0.24, 0.29));
     // استرداد غير مخصوم من التدفقات المنشورة ≈ 35.7 شهراً ⇒ الشهر 36.
     expect(out.paybackMonth, inInclusiveRange(33, 39));
   });

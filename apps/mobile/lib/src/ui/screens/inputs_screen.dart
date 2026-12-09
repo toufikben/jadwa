@@ -225,16 +225,12 @@ class _InputsScreenState extends State<InputsScreen> {
     for (final entry in _allControllers()) {
       final key = entry.key;
       if (key == 'unitLabel' || key == 'activityKind') continue;
-      final text = entry.value.text.trim();
-      if (text.isEmpty) continue; // فارغ = صفر (موثّق في التلميح أعلى الشاشة)
-      final parsed = tryParseNumber(text);
-      if (parsed == null) {
-        throw ArgumentError(
-            'قيمة غير صالحة في حقل «${labelOf(key)}»: «$text». اكتب رقماً فقط (مثال: 1250.50).');
-      }
-      if (parsed < Decimal.zero && key != 'growth') {
-        throw ArgumentError('حقل «${labelOf(key)}» لا يمكن أن يكون سالباً.');
-      }
+      final err = numericFieldError(
+        key: key,
+        label: labelOf(key),
+        text: entry.value.text,
+      );
+      if (err != null) throw ArgumentError(err);
     }
   }
 

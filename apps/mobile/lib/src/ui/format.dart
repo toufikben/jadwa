@@ -68,3 +68,24 @@ Decimal? tryParseNumber(String raw) {
     return null;
   }
 }
+
+/// خطأ حقل رقمي واحد أو null — منطق نقي قابل للاختبار الوحدوي.
+/// فارغ = صفر (موثّق في التلميح). الاستثناء الوحيد للسالب: «growth»
+/// (انكماش طلب مشروع). غير ذلك: نص غير رقمي أو سالب ⇒ خطأ مسمّى،
+/// بدل تحويله صامتاً إلى صفر (خطر نزاهة).
+String? numericFieldError({
+  required String key,
+  required String label,
+  required String text,
+}) {
+  final t = text.trim();
+  if (t.isEmpty) return null;
+  final parsed = tryParseNumber(t);
+  if (parsed == null) {
+    return 'قيمة غير صالحة في حقل «$label»: «$text». اكتب رقماً فقط (مثال: 1250.50).';
+  }
+  if (parsed < Decimal.zero && key != 'growth') {
+    return 'حقل «$label» لا يمكن أن يكون سالباً.';
+  }
+  return null;
+}
