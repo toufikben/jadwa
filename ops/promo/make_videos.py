@@ -18,7 +18,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, features
 import arabic_reshaper
 from bidi.algorithm import get_display
 
@@ -139,15 +139,30 @@ VIDEOS: dict[str, dict] = {
 }
 
 
-def reshape(text: str) -> str:
+HAS_RAQM = features.check("raqm")
+
+
+def display_text(text: str) -> str:
+    """النص كما يجب رسمه: مع raqm نمرّر الخام (يشكّل ويعكس بنفسه)،
+    وبدونه نشكّل بـ reshaper ثم نعكس بـ bidi. الخلط بينهما يعكس مرتين."""
+    if HAS_RAQM:
+        return text
     return get_display(arabic_reshaper.reshape(text))
+
+
+def draw_arabic(draw, xy, text, font, fill) -> None:
+    if HAS_RAQM:
+        draw.text(xy, text, font=font, fill=fill, direction="rtl", language="ar")
+    else:
+        draw.text(xy, display_text(text), font=font, fill=fill)
 
 
 def fit_font(draw: ImageDraw.ImageDraw, text: str, max_w: int, start: int = 46, minimum: int = 28) -> ImageFont.FreeTypeFont:
     size = start
+    shown = display_text(text)
     while size > minimum:
         f = ImageFont.truetype(str(FONT), size)
-        bbox = draw.textbbox((0, 0), text, font=f)
+        bbox = draw.textbbox((0, 0), shown, font=f)
         if bbox[2] - bbox[0] <= max_w:
             return f
         size -= 2
@@ -167,11 +182,11 @@ def make_frame(src: Path, caption: str, dest: Path, band: tuple, accent: tuple) 
     band_h = 230
     draw.rectangle([0, H - band_h, W, H], fill=band + (205,))
     draw.rectangle([0, H - band_h, W, H - band_h + 6], fill=accent + (255,))
-    font = fit_font(draw, reshape(caption), W - 80)
-    text = reshape(caption)
-    bbox = draw.textbbox((0, 0), text, font=font)
+    font = fit_font(draw, caption, W - 80)
+    shown = display_text(caption)
+    bbox = draw.textbbox((0, 0), shown, font=font)
     tw = bbox[2] - bbox[0]
-    draw.text(((W - tw) // 2, H - band_h + 78), text, font=font, fill=(255, 255, 255))
+    draw_arabic(draw, ((W - tw) // 2, H - band_h + 78), caption, font, (255, 255, 255))
     canvas.save(dest, quality=90)
 
 
@@ -183,19 +198,19 @@ def make_title_frame(dest: Path, title: str, subtitle: str, bg: tuple, accent: t
     draw.rectangle([0, H - 18, W, H], fill=accent + (255,))
     # شارة جدوى أعلى الوسط
     badge_font = ImageFont.truetype(str(FONT), 54)
-    badge = reshape("جدوى")
-    bbox = draw.textbbox((0, 0), badge, font=badge_font)
+    badge = "جدوى"
+    bbox = draw.textbbox((0, 0), display_text(badge), font=badge_font)
     tw = bbox[2] - bbox[0]
-    draw.text(((W - tw) // 2, 300), badge, font=badge_font, fill=accent + (255,))
+    draw_arabic(draw, ((W - tw) // 2, 300), badge, badge_font, accent + (255,))
     # العنوان الكبير (قد يعمل على سطرين بتصغير تلقائي)
-    title_f = fit_font(draw, reshape(title), W - 140, start=92, minimum=48)
-    t = reshape(title)
-    bbox = draw.textbbox((0, 0), t, font=title_f)
-    draw.text(((W - (bbox[2] - bbox[0])) // 2, 820), t, font=title_f, fill=(255, 255, 255))
+    title_f = fit_font(draw, title, W - 140, start=92, minimum=48)
+    t = title
+    bbox = draw.textbbox((0, 0), display_text(t), font=title_f)
+    draw_arabic(draw, ((W - (bbox[2] - bbox[0])) // 2, 820), t, title_f, (255, 255, 255))
     sub_f = ImageFont.truetype(str(FONT), 44)
-    s = reshape(subtitle)
-    bbox = draw.textbbox((0, 0), s, font=sub_f)
-    draw.text(((W - (bbox[2] - bbox[0])) // 2, 1040), s, font=sub_f, fill=(220, 230, 225, 255))
+    s = subtitle
+    bbox = draw.textbbox((0, 0), display_text(s), font=sub_f)
+    draw_arabic(draw, ((W - (bbox[2] - bbox[0])) // 2, 1040), s, sub_f, (220, 230, 225, 255))
     canvas.save(dest, quality=90)
 
 
