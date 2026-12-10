@@ -64,7 +64,7 @@ class ProBilling {
       if (pd == null) return false;
       final param = PurchaseParam(productDetails: pd);
       // في in_app_purchase 3.x كل الشراءات (اشتراكات أيضاً) تمر عبر buyNonConsumable.
-      return _iap.buyNonConsumable(purchaseParam: param);
+      return await _iap.buyNonConsumable(purchaseParam: param);
     } catch (_) {
       return false;
     }
@@ -79,7 +79,7 @@ class ProBilling {
         if (await Entitlement.isPro()) return true;
         await Future<void>.delayed(const Duration(milliseconds: 400));
       }
-      return Entitlement.isPro();
+      return await Entitlement.isPro();
     } catch (_) {
       return false;
     }
