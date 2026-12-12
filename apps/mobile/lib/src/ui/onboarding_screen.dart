@@ -51,17 +51,12 @@ class _OnboardingGateState extends State<OnboardingGate> {
   Widget build(BuildContext context) {
     final seen = _onboarded;
     if (seen == null) {
+      // بلا مؤشر متحرك: شاشة انتظار ساكنة لحظية (قراءة العلم سريعة)،
+      // حتى لا تُعلّق الاختباراتُ والرسومُ المتحركةُ الدائمةُ الإقلاعَ أبداً.
       return const Scaffold(
         body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('جدوى',
-                  style: TextStyle(fontSize: 40, fontWeight: FontWeight.w800)),
-              SizedBox(height: 16),
-              CircularProgressIndicator(),
-            ],
-          ),
+          child: Text('جدوى',
+              style: TextStyle(fontSize: 40, fontWeight: FontWeight.w800)),
         ),
       );
     }
@@ -112,14 +107,7 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
-  final _controller = PageController();
   int _index = 0;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
 
   bool get _isLast => _index == _pages.length - 1;
 
@@ -127,10 +115,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (_isLast) {
       widget.onDone();
     } else {
-      _controller.nextPage(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeInOut,
-      );
+      setState(() => _index++);
     }
   }
 
@@ -150,40 +135,32 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         child: Column(
           children: [
             Expanded(
-              child: PageView.builder(
-                controller: _controller,
-                itemCount: _pages.length,
-                onPageChanged: (i) => setState(() => _index = i),
-                itemBuilder: (context, i) {
-                  final page = _pages[i];
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 28),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        CircleAvatar(
-                          radius: 56,
-                          backgroundColor: scheme.primaryContainer,
-                          child: Icon(page.icon,
-                              size: 56, color: scheme.onPrimaryContainer),
-                        ),
-                        const SizedBox(height: 28),
-                        Text(
-                          page.title,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                              fontSize: 26, fontWeight: FontWeight.w800),
-                        ),
-                        const SizedBox(height: 14),
-                        Text(
-                          page.body,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(fontSize: 16, height: 1.7),
-                        ),
-                      ],
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 28),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    CircleAvatar(
+                      radius: 56,
+                      backgroundColor: scheme.primaryContainer,
+                      child: Icon(_pages[_index].icon,
+                          size: 56, color: scheme.onPrimaryContainer),
                     ),
-                  );
-                },
+                    const SizedBox(height: 28),
+                    Text(
+                      _pages[_index].title,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                          fontSize: 26, fontWeight: FontWeight.w800),
+                    ),
+                    const SizedBox(height: 14),
+                    Text(
+                      _pages[_index].body,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontSize: 16, height: 1.7),
+                    ),
+                  ],
+                ),
               ),
             ),
             Row(

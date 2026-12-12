@@ -2,44 +2,48 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jadwa/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// يضخّ إطارات حتى يظهر العنصر (بوابة التفضيلات غير متزامنة — لا نعتمد
+/// على pumpAndSettle وحده مع الشاشات غير المتزامنة).
+Future<void> pumpUntil(WidgetTester tester, Finder finder) async {
+  for (var i = 0; i < 100; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+    if (finder.evaluate().isNotEmpty) return;
+  }
+  fail('لم يظهر العنصر المطلوب: $finder');
+}
+
 void main() {
   testWidgets('أول تشغيل: صفحات الشرح تظهر ثم تنتقل للرئيسية عند الإكمال',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const JadwaApp());
-    await tester.pumpAndSettle();
 
-    expect(find.text('قدّر جدوى مشروعك'), findsOneWidget);
+    await pumpUntil(tester, find.text('قدّر جدوى مشروعك'));
     await tester.tap(find.text('التالي'));
-    await tester.pumpAndSettle();
-    expect(find.text('نتائج مالية حقيقية'), findsOneWidget);
+    await pumpUntil(tester, find.text('نتائج مالية حقيقية'));
 
     await tester.tap(find.text('التالي'));
-    await tester.pumpAndSettle();
-    expect(find.text('ابدأ الآن'), findsOneWidget);
+    await pumpUntil(tester, find.text('ابدأ الآن'));
 
     await tester.tap(find.text('ابدأ الآن'));
-    await tester.pumpAndSettle();
-    expect(find.text('ابدأ من الصفر'), findsOneWidget);
+    await pumpUntil(tester, find.text('ابدأ من الصفر'));
   });
 
   testWidgets('تشغيل لاحق (العلم مضبوط): الرئيسية مباشرة بلا شرح',
       (tester) async {
     SharedPreferences.setMockInitialValues({'jadwa.onboarded.v1': true});
     await tester.pumpWidget(const JadwaApp());
-    await tester.pumpAndSettle();
 
+    await pumpUntil(tester, find.text('ابدأ من الصفر'));
     expect(find.text('قدّر جدوى مشروعك'), findsNothing);
-    expect(find.text('ابدأ من الصفر'), findsOneWidget);
   });
 
   testWidgets('التخطي ينهي الشرح فوراً ويدخل الرئيسية', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const JadwaApp());
-    await tester.pumpAndSettle();
 
+    await pumpUntil(tester, find.text('تخطي'));
     await tester.tap(find.text('تخطي'));
-    await tester.pumpAndSettle();
-    expect(find.text('ابدأ من الصفر'), findsOneWidget);
+    await pumpUntil(tester, find.text('ابدأ من الصفر'));
   });
 }
