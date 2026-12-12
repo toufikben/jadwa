@@ -4,10 +4,11 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 import '../data/billing.dart';
 
 /// أسعار Pro المعروضة عند غياب أسعار المتجر (تُستبدل تلقائياً بأسعار
-/// Play Billing الحقيقية متى توفّرت المنتجات في الكونسول).
-const String kProPriceMonthly = '600 دج/شهر';
-const String kProPriceYearly = '4,900 دج/سنة';
-const String kProPriceLifetime = '19,900 دج مرة واحدة';
+/// Play Billing الحقيقية متى توفّرت المنتجات في الكونسول — الأسعار
+/// بالدولار كعملة قاعدة للمنتجات من 2026-12-12: 0.99 / 4.99 / 9.99).
+const String kProPriceMonthly = '\$0.99/شهر';
+const String kProPriceYearly = '\$4.99/سنة';
+const String kProPriceLifetime = '\$9.99 مرة واحدة';
 
 const List<String> _planIds = [
   ProBilling.monthlyId,
@@ -158,7 +159,7 @@ class _ProDialogState extends State<_ProDialog> {
             const SizedBox(height: 10),
             _planRow(0, 'شهري', 'إلغاء في أي وقت', kProPriceMonthly),
             const SizedBox(height: 8),
-            _planRow(1, 'سنوي', 'وفّر 32% — الأكثر شيوعاً', kProPriceYearly),
+            _planRow(1, 'سنوي', 'وفّر 58% — الأكثر شيوعاً', kProPriceYearly),
             const SizedBox(height: 8),
             _planRow(2, 'مدى الحياة', 'دفعة واحدة، بلا اشتراك', kProPriceLifetime),
             const SizedBox(height: 8),

@@ -62,7 +62,8 @@ void main() {
   testWidgets('رحلة كاملة: قالب المخبزة ← حساب ← نتائج ذهبية ← جدول شهري',
       (tester) async {
     // وضع Pro لهذه الرحلة لممارسة الأقسام الكاملة.
-    SharedPreferences.setMockInitialValues({'jadwa.pro.v1': true});
+    SharedPreferences.setMockInitialValues(
+        {'jadwa.pro.v1': true, 'jadwa.onboarded.v1': true});
     app.main();
     await tester.pump();
 
@@ -172,7 +173,7 @@ void main() {
   });
 
   testWidgets('مشروع فارغ: تحذير رأس مال صفري بدل نتيجة صامتة', (tester) async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'jadwa.onboarded.v1': true});
     app.main();
     await tester.pump();
     await waitFor(tester, find.text('ابدأ من الصفر'));
@@ -191,7 +192,7 @@ void main() {
   });
 
   testWidgets('قالبا مقهى ومطبعة: رحلة حساب كاملة لكل منهما', (tester) async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'jadwa.onboarded.v1': true});
     app.main();
     await tester.pump();
     await waitFor(tester, find.text('ابدأ من الصفر'));
@@ -224,7 +225,7 @@ void main() {
   });
 
   testWidgets('شاشة المنهجية تُفتح من الرئيسية وتُغلق بالرجوع', (tester) async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'jadwa.onboarded.v1': true});
     app.main();
     await tester.pump();
     await waitFor(tester, find.text('ابدأ من الصفر'));
@@ -242,7 +243,7 @@ void main() {
   });
 
   testWidgets('تحقق الإدخال: نص غير رقمي خطأٌ صريح لا صفر صامت', (tester) async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'jadwa.onboarded.v1': true});
     app.main();
     await tester.pump();
     await waitFor(tester, find.text('ابدأ من الصفر'));
@@ -297,7 +298,7 @@ void main() {
   });
 
   testWidgets('قاعدة HT+IBS بلا تسجيل TVA: خطأ قانوني صريح', (tester) async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'jadwa.onboarded.v1': true});
     app.main();
     await tester.pump();
     await waitFor(tester, find.text('ابدأ من الصفر'));
@@ -333,7 +334,8 @@ void main() {
   });
 
   testWidgets('جدول سداد القروض: أصل وفائدة من قالب المخبزة', (tester) async {
-    SharedPreferences.setMockInitialValues({'jadwa.pro.v1': true});
+    SharedPreferences.setMockInitialValues(
+        {'jadwa.pro.v1': true, 'jadwa.onboarded.v1': true});
     app.main();
     await tester.pump();
     await waitFor(tester, find.text('ابدأ من الصفر'));
@@ -358,7 +360,7 @@ void main() {
 
   testWidgets('الوضع المجاني: أقسام مقفلة وحوار ترقية وتصدير أول مجاني',
       (tester) async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'jadwa.onboarded.v1': true});
     app.main();
     await tester.pump();
     await waitFor(tester, find.text('ابدأ من الصفر'));
@@ -404,5 +406,22 @@ void main() {
     expect(find.text('تصدير ملخص PDF'), findsOneWidget);
     await tester.tap(find.text('إغلاق'));
     await tester.pump(const Duration(milliseconds: 400));
+  });
+
+  testWidgets('أول تشغيل: صفحات الشرح الثلاث ثم الرئيسية', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    app.main();
+    await tester.pump();
+
+    await waitFor(tester, find.text('قدّر جدوى مشروعك'));
+    await shot(tester, '00-onboarding-1');
+    await tester.tap(find.text('التالي'));
+    await waitFor(tester, find.text('نتائج مالية حقيقية'));
+    await shot(tester, '00-onboarding-2');
+    await tester.tap(find.text('التالي'));
+    await waitFor(tester, find.textContaining('تحذيرات ذكية'));
+    await shot(tester, '00-onboarding-3');
+    await tester.tap(find.text('ابدأ الآن'));
+    await waitFor(tester, find.text('ابدأ من الصفر'));
   });
 }
