@@ -50,6 +50,13 @@ android {
         release {
             signingConfig = signingConfigs.getByName(
                 if (jadwaHasSigning) "release" else "debug")
+            // بدون رموز تصحيح أصلية في الحزمة: كانت تستهلك ~29MB من أصل 56MB
+            // (BUNDLE-METADATA/debugsymbols لكل المعماريات) فتجاوزت حد رفع
+            // الأدوات (50MB). تتبع أعطال Dart لا يتأثر؛ الرموز الأصلية اختيارية
+            // للتحليل لاحقاً ويمكن رفعها منفصلة عند الحاجة.
+            ndk {
+                debugSymbolLevel = "NONE"
+            }
         }
     }
 }
