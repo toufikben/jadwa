@@ -103,7 +103,10 @@ jobs:
           JADWA_KEYSTORE_PASSWORD: ${{ secrets.JADWA_KEYSTORE_PASSWORD }}
           JADWA_KEY_ALIAS: ${{ secrets.JADWA_KEY_ALIAS }}
           JADWA_KEY_PASSWORD: ${{ secrets.JADWA_KEY_PASSWORD }}
-        run: flutter build appbundle --release
+        # arm64 فقط للإنتاج: يُسقط مكتبات x86_64/armeabi-v7a ورموزها
+        # التصحيحية (~36MB) فيصبح الـAAB ~20MB (تحت حد رفع الأدوات 50MB)
+        # ويظل متوافقاً مع متطلب 64-بت في Play. اختبارات المحاكي تبني منفصلة.
+        run: flutter build appbundle --release --target-platform android-arm64
 
       - name: Upload AAB
         uses: actions/upload-artifact@v4
