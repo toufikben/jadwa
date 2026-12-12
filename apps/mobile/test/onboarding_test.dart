@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jadwa/main.dart';
+import 'package:jadwa/src/ui/screens/home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// يضخّ إطارات حتى يظهر العنصر (بوابة التفضيلات غير متزامنة — لا نعتمد
@@ -26,7 +27,8 @@ void main() {
     await pumpUntil(tester, find.text('ابدأ الآن'));
 
     await tester.tap(find.text('ابدأ الآن'));
-    await pumpUntil(tester, find.text('ابدأ من الصفر'));
+    // الرئيسية كنوع ودجت (نصها يعتمد تحميل قوالب غير متزامن في الاختبارات).
+    await pumpUntil(tester, find.byType(HomeScreen));
   });
 
   testWidgets('تشغيل لاحق (العلم مضبوط): الرئيسية مباشرة بلا شرح',
@@ -34,7 +36,7 @@ void main() {
     SharedPreferences.setMockInitialValues({'jadwa.onboarded.v1': true});
     await tester.pumpWidget(const JadwaApp());
 
-    await pumpUntil(tester, find.text('ابدأ من الصفر'));
+    await pumpUntil(tester, find.byType(HomeScreen));
     expect(find.text('قدّر جدوى مشروعك'), findsNothing);
   });
 
@@ -44,6 +46,6 @@ void main() {
 
     await pumpUntil(tester, find.text('تخطي'));
     await tester.tap(find.text('تخطي'));
-    await pumpUntil(tester, find.text('ابدأ من الصفر'));
+    await pumpUntil(tester, find.byType(HomeScreen));
   });
 }
