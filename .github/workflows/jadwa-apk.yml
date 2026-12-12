@@ -61,6 +61,8 @@ jobs:
 
   build-aab:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: apps/mobile
@@ -109,6 +111,16 @@ jobs:
           name: jadwa-aab
           path: apps/mobile/build/app/outputs/bundle/release/app-release.aab
           if-no-files-found: error
+
+      # قناة بديلة لتنزيل الحزمة محلياً (مخزون Artifacts على Azure قد يتعذر
+      # من بعض الشبكات) — عند بناء وسوم jadwa-v* فقط.
+      - name: Publish AAB as GitHub Release asset (tag builds)
+        if: startsWith(github.ref, 'refs/tags/jadwa-v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          AAB=build/app/outputs/bundle/release/app-release.aab
+          gh release create "$GITHUB_REF_NAME" --title "Jadwa $GITHUB_REF_NAME" --notes "Signed release AAB (app-release.aab) for Google Play production upload." "$AAB" || gh release upload "$GITHUB_REF_NAME" "$AAB" --clobber
 
   emulator-test:
     runs-on: ubuntu-latest
