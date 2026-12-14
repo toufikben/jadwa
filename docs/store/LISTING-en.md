@@ -24,7 +24,7 @@ Jadwa is a deterministic feasibility estimator for small projects in Algeria: yo
 
 **Structural warnings:** initial funding gap, price below variable cost, IFU ceiling breach, early cash shortfall — the app flags inconsistencies in your numbers and never invents a "success probability".
 
-**Verified accuracy:** the engine uses exact rational arithmetic (no mid-calculation rounding), and an SHA-256 fingerprint of your inputs is shown with the results. We validated the app against two published real-world feasibility studies — annual cash flows matched to the cent.
+**Verified accuracy against two published real studies:** the engine uses exact rational arithmetic (no mid-calculation rounding), and an SHA-256 fingerprint of your inputs is shown with the results. We benchmarked the app, using their own published inputs, against Algeria's CEVITAL plastic-processing project (ESC thesis, 2018: payback month 36 in both; the NPV gap fully explained by monthly vs annual discounting) and a bioplastic MSME study (peer-reviewed, 2023: EBITDA matched to the cent, payback month 14 vs 13.7 published). Full figures inside the app under "Methodology & Limits".
 
 **Start in seconds:** three worked examples (bakery, café, print shop) or start from scratch with plain-language field help and examples.
 

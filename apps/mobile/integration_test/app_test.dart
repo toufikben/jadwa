@@ -237,6 +237,14 @@ void main() {
       const Offset(0, -400),
     );
     expect(find.text('الدقة والحتمية'), findsOneWidget);
+    // قسم التحقق الخارجي: الدراستان الحقيقيتان موثّقتان بالأرقام في المنهجية.
+    await tester.dragUntilVisible(
+      find.textContaining('CEVITAL'),
+      find.byType(Scrollable).first,
+      const Offset(0, -400),
+    );
+    expect(find.textContaining('CEVITAL'), findsOneWidget);
+    expect(find.textContaining('بلاستيك حيوي'), findsOneWidget);
     await shot(tester, '09-methodology');
     await backOnce(tester);
     await waitFor(tester, find.text('ابدأ من الصفر'));
